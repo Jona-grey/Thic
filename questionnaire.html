@@ -484,6 +484,12 @@ body.covermode .card.cover .ty-btn{padding:22px 32px;font-size:clamp(13px,1.1vw,
 body.covermode .card.cover .ty-in p{font-size:clamp(17px,1.6vw,22px);max-width:34ch}
 body.covermode #jmap{position:fixed;top:0;left:0;right:0;z-index:60;margin:0!important;padding:10px 12px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px)}
 body.covermode #toast{z-index:70}
+body.admmode nav.nav,body.admmode #count,body.admmode .prog{display:none!important}
+.adm{padding:clamp(22px,4vw,44px)}.adm-h{font-size:clamp(34px,5vw,54px);letter-spacing:-.02em;margin:6px 0 4px;text-transform:uppercase}
+.adm-st{font:12px/1.5 var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:#666;padding:12px 14px;border:1px solid var(--line);margin:18px 0 22px}.adm-st b{color:var(--ink)}
+.adm-g{display:grid;gap:10px}.adm-b{all:unset;box-sizing:border-box;text-align:left;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:18px 20px;border:1.5px solid var(--ink);background:#fff;transition:background .15s,color .15s}
+.adm-b b{font-size:17px}.adm-b span{grid-column:1;font-size:14px;color:#555;line-height:1.4}.adm-b i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-size:22px}
+.adm-b:hover{background:var(--ink);color:#fff}.adm-b:hover span{color:#ccc}.adm-b.warn{border-color:#c33}.adm-b.warn:hover{background:#c33}.adm-b[data-arm]{background:#c33;color:#fff}.adm-b[data-arm] span{color:#fdd}
 </style>
 
 <script>
@@ -651,13 +657,8 @@ const NUM=['zero','one','two','three','four','five'];
 const SEQ=[];SECTIONS.forEach((_,s)=>{SEQ.push({k:'intro',s});Q.forEach((q,i)=>{if(q.s===s)SEQ.push({k:'q',i,s})})});
 
 let A={},cur=0,lastBreak=0;
-const PHASH=(()=>{let h=location.hash+location.search;try{h+=parent.location.hash+parent.location.search}catch(e){}return h})();
-const DIDRESET=/reset/i.test(PHASH);
-if(DIDRESET){try{['thick-q3','thick-fix'].forEach(k=>localStorage.removeItem(k))}catch(e){}
-  /* drop "reset" from the address so a refresh doesn't wipe again; keep #jona */
-  try{const w=parent!==window?parent:window;w.history.replaceState(null,'',w.location.pathname+(/jona/i.test(PHASH)?'#jona':''))}catch(e){}}
-/* typing a new #hash on the same page doesn't reload it, so reload ourselves */
-try{(parent!==window?parent:window).addEventListener('hashchange',()=>{if(/jona|reset/i.test((parent!==window?parent:window).location.hash))(parent!==window?parent:window).location.reload()})}catch(e){}
+/* admin mode only on the private /thic-admin page, which sets THIC_ADMIN before this runs */
+const ADMIN=!!window.THIC_ADMIN;
 try{const s=JSON.parse(localStorage.getItem('thick-q3')||'{}');A=s.A||{};cur=s.cur||0;lastBreak=s.lb||0}catch(e){}
 const store=()=>{try{localStorage.setItem('thick-q3',JSON.stringify({A,cur,lb:lastBreak}));$('saved').textContent='Saved'}catch(e){}};
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
@@ -673,21 +674,20 @@ function complete(q){const a=A[q.id];
   return answered(q)}
 
 /* Jona's view: add #jona to the link, or tap the QUESTIONNAIRE title 3 times. Shows section colors and title cards. */
-let JONA=/jona/i.test(PHASH);try{if(localStorage.getItem('thick-jona')==='1')JONA=true}catch(e){}
+let JONA=ADMIN;try{localStorage.removeItem('thick-jona')}catch(e){}
 function jmap(){let el=$('jmap');if(!el){el=document.createElement('div');el.id='jmap';$('steps').after(el)}
   const it=item(),nm=['Orange','Chartreuse','Violet'];
   $('steps').innerHTML=SECTIONS.map((S,k)=>`<b data-sec="${k}" title="${esc(S[0])}" style="background:${ACC[k%3][0]};opacity:${it&&it.s===k?1:.45}"></b>`).join('');
   el.innerHTML=`<div class="jt">${SEQ.map((x,k)=>`<i data-go="${k}" title="${x.k==='intro'?'Title card: '+esc(SECTIONS[x.s][0]):esc(Q[x.i].q)}" class="${x.k==='intro'?'ti':''} ${k===view?'now':''}" style="--c:${ACC[x.s%3][0]}"></i>`).join('')}</div>
-  <div style="text-align:center"><button class="wlink" id="jbrk" style="margin-top:6px">Preview the break card ↗</button> <button class="wlink" id="jres" style="margin-top:6px">Her latest answers ↗</button> <button class="wlink" id="jclr" style="margin-top:6px">Clear my test answers</button></div><details class="jl"><summary>Section map · ${SECTIONS.length} sections · ${Q.length} questions · ${SECTIONS.length} title cards</summary><table>${SECTIONS.map((S,k)=>`<tr data-go="${SEQ.findIndex(x=>x.k==='intro'&&x.s===k)}"><td><span style="background:${ACC[k%3][0]}"></span></td><td>${String(k+1).padStart(2,'0')}</td><td><b>${esc(S[0])}</b>${S[1]?' · '+esc(S[1]):''}</td><td>${nm[k%3]} ${ACC[k%3][0]}</td><td>Title card + ${Q.filter(q=>q.s===k).length} questions</td></tr>`).join('')}</table><p>Big black ticks are title cards. Tap any tick or row to jump there. This view only shows with #jona on the link.</p></details>`;
-  el.onclick=e=>{if(e.target.id==='jclr'){const t=e.target;if(!t.dataset.arm){t.dataset.arm=1;t.textContent='Tap again to clear everything on this device';return}try{['thick-q3','thick-fix'].forEach(k=>localStorage.removeItem(k))}catch(x){}A={};cur=0;lastBreak=0;fixing=false;view='welcome';render();toast('Cleared.');return}if(e.target.id==='jres'){view='jres';render();window.scrollTo(0,0);return}if(e.target.id==='jbrk'){BK_N++;view='break';render();window.scrollTo(0,0);return}const g=e.target.closest('[data-go]');if(!g)return;view=+g.dataset.go;render();window.scrollTo(0,0)}}
-document.querySelector('h1').addEventListener('click',(()=>{let n=0,t;return()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,600);if(n>=3){JONA=!JONA;try{localStorage.setItem('thick-jona',JONA?'1':'0')}catch(e){}if(!JONA&&$('jmap'))$('jmap').remove();toast(JONA?'Jona view on':'Jona view off');render()}}})());
+  <div style="text-align:center"><button class="wlink" id="jadm" style="margin-top:6px">← Admin home</button> <button class="wlink" id="jbrk" style="margin-top:6px">Preview the break card ↗</button></div><details class="jl"><summary>Section map · ${SECTIONS.length} sections · ${Q.length} questions · ${SECTIONS.length} title cards</summary><table>${SECTIONS.map((S,k)=>`<tr data-go="${SEQ.findIndex(x=>x.k==='intro'&&x.s===k)}"><td><span style="background:${ACC[k%3][0]}"></span></td><td>${String(k+1).padStart(2,'0')}</td><td><b>${esc(S[0])}</b>${S[1]?' · '+esc(S[1]):''}</td><td>${nm[k%3]} ${ACC[k%3][0]}</td><td>Title card + ${Q.filter(q=>q.s===k).length} questions</td></tr>`).join('')}</table><p>Big black ticks are title cards. Tap any tick or row to jump there. This view only shows on your admin page.</p></details>`;
+  el.onclick=e=>{if(e.target.id==='jadm'){if(rec)rec.stop();if(view==='break')stopTimer();view='admin';render();window.scrollTo(0,0);return}if(e.target.id==='jbrk'){BK_N++;view='break';render();window.scrollTo(0,0);return}const g=e.target.closest('[data-go]');if(!g)return;view=+g.dataset.go;render();window.scrollTo(0,0)}}
 
 /* hover labels for every + button */
 const TIPS={"outsourced": "Add something you hand off", "moveMore": "Add something that would help", "sizes": "Add a size or bundle", "price": "Add what people say", "keep": "Add something to keep", "eLens1": "Add how your customers think", "eLens2": "Add how they want to be seen", "eLens3": "Add something you have in common", "eLens4": "Add something they’re scared of", "eLens5": "Add what pulls them in", "when": "Add another time people eat it", "again": "Add another reason they come back", "apply":"Add another way they go on","onLabel":"Add a comment or voice note","theme":"Add your own theme","projectGood": "Add what makes a project feel good", "hate": "Add another reason", "marketing": "Add another marketing cost", "stores": "Add another store", "dreamStores": "Add another dream store", "competitors": "Add another competitor", "indirect": "Add another thing people buy instead"};
 new MutationObserver(()=>{const q=curQ();if(!q)return;document.querySelectorAll('#stage #plus,#stage #add,#stage #addl').forEach(b=>{if(b.dataset.tip)return;b.dataset.tip=TIPS[q.id]||'Add your own';b.classList.add('tipd')})}).observe(document.getElementById('stage'),{childList:true,subtree:true});
 /* views: 'welcome' | 'resume' | 'break' | 'find' | number (index into SEQ) */
 $('steps').removeAttribute('aria-hidden');$('steps').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b||view==='welcome')return;const k=+b.dataset.sec,i=SEQ.findIndex(x=>x.k==='intro'&&x.s===k);if(i<0)return;if(rec)rec.stop();if(view==='break')stopTimer();view=i;render();window.scrollTo(0,0)});
-let view=cur?'resume':'welcome';if(DIDRESET)setTimeout(()=>toast('Reset. Starting fresh.'),400);let fixing=false;try{fixing=localStorage.getItem('thick-fix')==='1'}catch(e){}
+let view=ADMIN?'admin':(cur?'resume':'welcome');let fixing=false;try{fixing=localStorage.getItem('thick-fix')==='1'}catch(e){}
 document.addEventListener('click',e=>{if(e.target.closest('#tosum')){view='find';render();window.scrollTo(0,0)}});
 const setFix=v=>{fixing=v;try{localStorage.setItem('thick-fix',v?'1':'0')}catch(e){}};
 const nextOpen=()=>{const it=item(),from=it&&it.k==='q'?it.i:-1;for(let k=1;k<=Q.length;k++){const j=(from+k)%Q.length;if(j!==from&&!answered(Q[j]))return j}return -1};
@@ -712,12 +712,13 @@ function head(){
    $('next').style.display=fx?'none':'';g.style.display=fx?'':'none';if(fx)$('fxnext').textContent=nextOpen()<0?'Done →':'Next unanswered →'}
 }
 function render(){
-  head();const m=$('stage');document.body.classList.toggle('covermode',view==='welcome'||view==='resume');
+  head();const m=$('stage');document.body.classList.toggle('covermode',view==='welcome'||view==='resume');document.body.classList.toggle('admmode',view==='admin'||view==='jres');
   if(view==='welcome'||view==='resume'){const left=Q.length-Q.filter(answered).length;
     m.innerHTML=`<div class="card tyc cover"><div class="ty-in"><div class="ty-k">thic · Phase One</div><div class="ty-big">${view==='resume'?'Welcome back, Beeta.':'Let’s get to know thic.'}</div><p>${view==='resume'?(fixing?`You have ${left} questions left. We’ll take you straight to them.`:'Pick up right where you left off.'):'No right answers. Go with your gut. It saves as you go, and you can talk instead of type.'}</p><button class="ty-btn" id="cvgo">${view==='resume'?'Keep going':'Start'} <span>→</span></button><div class="ty-stat">${view==='resume'?`About ${Math.max(1,Math.round(left*40/60))} min left · ${Q.length-left} of ${Q.length} done`:'About an hour · Breaks built in'}</div></div></div>`;$('cvgo').onclick=go;return}
   if(view==='break'){
     m.innerHTML=`<div class="card hero brk"><div class="bk-k">5 minute break</div><img class="bk-img" src="${BREAK_IMGS[BK_N%BREAK_IMGS.length]}" alt=""><div class="big">Nice work.</div><p>Everything is saved, so you can close this and come back anytime.</p><div id="bkt"></div>${JONA?'<button class="wlink" id="bktest">Jona test: 10 second timer</button>':''}</div>`;drawTimer();if(JONA)$('bktest').onclick=()=>startTimer(10);return}
   if(view==='jres'){return jresView(m)}
+  if(view==='admin'){return adminView(m)}
   if(view==='thanks'){m.innerHTML=thanksHTML();$('tysum').onclick=go;return}
   if(view==='find'){m.innerHTML=summaryHTML()+(JONA?`<div class="jrep"><div class="jrep-k">Only you see this, Jona</div>${findingsHTML()}</div>`:'');bindSummary();bindFind();return}
   cur=view;store();const it=SEQ[view];
@@ -1037,7 +1038,33 @@ function reads(){const out=[];
   if(nowA.length&&wantA.length)out.unshift(['Today vs. where you want to go',`Today, thic comes across as ${nowA.join(', then ').toLowerCase()}${mix2(nowR,nowS)}. You want it to feel ${wantA.join(', then ').toLowerCase()}${mix2(wantR,wantS)}. ${nowR&&wantR&&nowR!==wantR?`That’s the shift the rebrand has to make: ${nowR} → ${wantR}.`:'You’re close to where you want to be, so the rebrand sharpens it rather than changes it.'}`,'From questions 35 and 36.']);
   const pk=v=>Object.entries(p||{}).filter(x=>x[1]===v&&PACKS[+x[0]]).map(x=>PACKS[+x[0]].n),pS=pk('s'),pY=pk('y');if(pS.length||pY.length){out.push(['Packaging',`${pS.length?`She starred ${pS.join(', ')}. `:''}${pY.length?`She hearted ${pY.join(', ')}. `:''}Shelf visibility comes mostly from color blocking, unique shapes and a strong brand mark. Brands that change packaging people already recognize can lose sales: Tropicana and Gatorade both saw double-digit drops after redesigns.`,'Packaging World, “Wins and losses at the shelf.”'])}
   return out}
-function jresView(m){let k='';try{k=localStorage.getItem('thick-jkey')||''}catch(e){}
+function adminView(m){
+  const done=Q.filter(answered).length;
+  m.innerHTML=`<div class="card adm"><div class="ty-k">thic · Phase One</div><h2 class="adm-h">Admin</h2><p class="help">Only you can open this page.</p>
+  <div class="adm-st" id="admst">Checking the sheet…</div>
+  <div class="adm-g">
+   <button class="adm-b" id="a_res"><b>Her latest answers</b><span>Her summary and your full read: lenses, Shade read, 7 tactics, voice and tone.</span><i>→</i></button>
+   <button class="adm-b" id="a_test"><b>Test the questionnaire</b><span>Run it yourself with the section map and question numbers. ${done?`Your test progress: ${done} of ${Q.length}.`:'Starts on the cover.'}</span><i>→</i></button>
+   <button class="adm-b" id="a_brk"><b>Preview the break card</b><span>With a 10 second test timer.</span><i>→</i></button>
+  </div>
+  <div class="lbl" style="margin:30px 0 10px">Reset</div>
+  <div class="adm-g">
+   <button class="adm-b warn" id="a_clr"><b>Clear this browser</b><span>Wipes your test progress on this device. Beeta’s phone is not touched.</span><i>×</i></button>
+   <button class="adm-b warn" id="a_wipe"><b>Wipe her answers from the sheet</b><span>Clears the Answers and Activity tabs. Files she uploaded stay in the thic uploads folder in Drive. Her own phone keeps whatever she has saved there.</span><i>×</i></button>
+  </div></div>`;
+  const k=window.THIC_JKEY||'',st=$('admst');
+  if(live()&&k)fetch(SYNC_URL+'?key='+encodeURIComponent(SYNC_KEY)+'&action=results&jkey='+encodeURIComponent(k)).then(r=>r.json()).then(d=>{if(!d.ok){st.textContent='Could not read the sheet: '+(d.error||'unknown');return}
+    if(!d.data){st.textContent='Nothing from Beeta yet.';return}let n=0;try{const h=JSON.parse(d.data).answers||{};n=Q.filter(q=>{const v=h[q.id];return v!=null&&v!==''&&!(Array.isArray(v)&&!v.length)}).length}catch(e){}
+    st.innerHTML=`Last saved from Beeta: <b>${esc(new Date(d.when).toLocaleString())}</b> · ${n} of ${Q.length} answered`}).catch(()=>{st.textContent='Could not reach the sheet.'});
+  else st.textContent=k?'Sheet not connected.':'No key on this page.';
+  const arm=(b,t,fn)=>{if(!b.dataset.arm){b.dataset.arm=1;b.querySelector('b').textContent=t;setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;adminView(m)}},4000);return}fn()};
+  $('a_res').onclick=()=>{view='jres';render();window.scrollTo(0,0)};
+  $('a_test').onclick=()=>{view=cur?'resume':'welcome';render();window.scrollTo(0,0)};
+  $('a_brk').onclick=()=>{BK_N++;view='break';render();window.scrollTo(0,0)};
+  $('a_clr').onclick=e=>arm(e.currentTarget,'Tap again to clear this browser',()=>{try{['thick-q3','thick-fix'].forEach(x=>localStorage.removeItem(x))}catch(x){}A={};cur=0;lastBreak=0;fixing=false;adminView(m);toast('This browser is cleared.')});
+  $('a_wipe').onclick=e=>arm(e.currentTarget,'Tap again to wipe the sheet',()=>{st.textContent='Wiping…';fetch(SYNC_URL+'?key='+encodeURIComponent(SYNC_KEY)+'&action=wipe&jkey='+encodeURIComponent(k)).then(r=>r.json()).then(d=>{toast(d.ok?'Sheet wiped.':'Could not wipe: '+(d.error||'unknown'));adminView(m)}).catch(()=>{toast('Could not reach the sheet.');adminView(m)})});
+}
+function jresView(m){let k=window.THIC_JKEY||'';try{if(!k)k=localStorage.getItem('thick-jkey')||''}catch(e){}
   if(!live()){m.innerHTML='<div class="card"><h2 class="q">Her latest answers</h2><p class="help">This works once the sheet is connected. Paste the web app link into the page first.</p></div>';return}
   if(!k){m.innerHTML='<div class="card"><h2 class="q">Her latest answers</h2><p class="help">Enter your private results key from the script. It stays on this device.</p><input class="in" id="jk" placeholder="jona-…"><div style="text-align:center;margin-top:12px"><button class="btn mono" id="jkgo">Load</button></div></div>';$('jkgo').onclick=()=>{try{localStorage.setItem('thick-jkey',$('jk').value.trim())}catch(e){}jresView(m)};return}
   m.innerHTML='<div class="card"><p class="help">Loading her answers…</p></div>';
@@ -1115,7 +1142,7 @@ function send(quiet,done){
 }
 $('next').onclick=go;
 $('skip').onclick=()=>{toast('Skipped. You can come back to it.');go()};
-$('back').onclick=()=>{if(rec)rec.stop();if(view==='break')stopTimer();if(view==='break')view=cur-1;else if(view==='jres')view=Math.min(cur,SEQ.length-1);else if(view==='find')view='thanks';else if(view==='thanks')view=SEQ.length-1;else if(typeof view==='number'&&view>0)view=view-1;render();window.scrollTo(0,0)};
+$('back').onclick=()=>{if(rec)rec.stop();if(view==='break')stopTimer();if(view==='break')view=cur-1;else if(view==='jres')view=ADMIN?'admin':Math.min(cur,SEQ.length-1);else if(view==='find')view='thanks';else if(view==='thanks')view=SEQ.length-1;else if(typeof view==='number'&&view>0)view=view-1;render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'&&!e.target.closest('button')&&e.target.tagName!=='SELECT')go()});
 render();
 }
