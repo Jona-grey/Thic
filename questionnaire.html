@@ -476,6 +476,12 @@ body.ringing .jt i{background:rgba(255,255,255,.5)!important}body.ringing .jt i.
 @media(max-width:600px){body.fixmode #back,body.fixmode #skip{display:none!important}
  .fixgrp{border:0;background:transparent;gap:8px;width:100%}
  .fixgrp .fxb{flex:1;border:2.5px solid var(--ink)!important;background:#fff;padding:0 10px}}
+body.covermode .top,body.covermode .prog,body.covermode #count,body.covermode #steps,body.covermode #jmap,body.covermode nav.nav{display:none!important}
+body.covermode .card.cover{position:fixed;inset:0;z-index:50;margin:0!important;max-width:none!important;width:auto!important;border-radius:0;display:flex;align-items:center;justify-content:flex-start;animation:ringbg 14s ease-in-out infinite}
+body.covermode .card.cover .ty-in{width:100%;max-width:1100px;margin:0 auto;padding:clamp(28px,7vw,96px)}
+body.covermode .card.cover .ty-big{font-size:clamp(56px,11vw,150px)}
+body.covermode .card.cover .ty-btn{padding:22px 32px;font-size:clamp(13px,1.1vw,15px)}
+body.covermode .card.cover .ty-in p{font-size:clamp(17px,1.6vw,22px);max-width:34ch}
 </style>
 
 <script>
@@ -697,7 +703,7 @@ function head(){
    $('next').style.display=fx?'none':'';g.style.display=fx?'':'none';if(fx)$('fxnext').textContent=nextOpen()<0?'Done →':'Next unanswered →'}
 }
 function render(){
-  head();const m=$('stage');
+  head();const m=$('stage');document.body.classList.toggle('covermode',view==='welcome'||view==='resume');
   if(view==='welcome'||view==='resume'){const left=Q.length-Q.filter(answered).length;
     m.innerHTML=`<div class="card tyc cover"><div class="ty-in"><div class="ty-k">thic · Phase One</div><div class="ty-big">${view==='resume'?'Welcome back, Beeta.':'Let’s get to know thic.'}</div><p>${view==='resume'?(fixing?`You have ${left} questions left. We’ll take you straight to them.`:'Pick up right where you left off.'):'No right answers. Go with your gut. It saves as you go, and you can talk instead of type.'}</p><button class="ty-btn" id="cvgo">${view==='resume'?'Keep going':'Start'} <span>→</span></button><div class="ty-stat">${view==='resume'?`About ${Math.max(1,Math.round(left*40/60))} min left · ${Q.length-left} of ${Q.length} done`:'About an hour · Breaks built in'}</div></div></div>`;$('cvgo').onclick=go;return}
   if(view==='break'){
