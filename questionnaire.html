@@ -476,12 +476,14 @@ body.ringing .jt i{background:rgba(255,255,255,.5)!important}body.ringing .jt i.
 @media(max-width:600px){body.fixmode #back,body.fixmode #skip{display:none!important}
  .fixgrp{border:0;background:transparent;gap:8px;width:100%}
  .fixgrp .fxb{flex:1;border:2.5px solid var(--ink)!important;background:#fff;padding:0 10px}}
-body.covermode .top,body.covermode .prog,body.covermode #count,body.covermode #steps,body.covermode #jmap,body.covermode nav.nav{display:none!important}
+body.covermode .top,body.covermode .prog,body.covermode #count,body.covermode #steps,body.covermode nav.nav{display:none!important}
 body.covermode .card.cover{position:fixed;inset:0;z-index:50;margin:0!important;max-width:none!important;width:auto!important;border-radius:0;display:flex;align-items:center;justify-content:flex-start;animation:ringbg 14s ease-in-out infinite}
 body.covermode .card.cover .ty-in{width:100%;max-width:1100px;margin:0 auto;padding:clamp(28px,7vw,96px)}
 body.covermode .card.cover .ty-big{font-size:clamp(56px,11vw,150px)}
 body.covermode .card.cover .ty-btn{padding:22px 32px;font-size:clamp(13px,1.1vw,15px)}
 body.covermode .card.cover .ty-in p{font-size:clamp(17px,1.6vw,22px);max-width:34ch}
+body.covermode #jmap{position:fixed;top:0;left:0;right:0;z-index:60;margin:0!important;padding:10px 12px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px)}
+body.covermode #toast{z-index:70}
 </style>
 
 <script>
@@ -650,7 +652,12 @@ const SEQ=[];SECTIONS.forEach((_,s)=>{SEQ.push({k:'intro',s});Q.forEach((q,i)=>{
 
 let A={},cur=0,lastBreak=0;
 const PHASH=(()=>{let h=location.hash+location.search;try{h+=parent.location.hash+parent.location.search}catch(e){}return h})();
-if(/reset/i.test(PHASH)){try{['thick-q3','thick-fix'].forEach(k=>localStorage.removeItem(k))}catch(e){}}
+const DIDRESET=/reset/i.test(PHASH);
+if(DIDRESET){try{['thick-q3','thick-fix'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+  /* drop "reset" from the address so a refresh doesn't wipe again; keep #jona */
+  try{const w=parent!==window?parent:window;w.history.replaceState(null,'',w.location.pathname+(/jona/i.test(PHASH)?'#jona':''))}catch(e){}}
+/* typing a new #hash on the same page doesn't reload it, so reload ourselves */
+try{(parent!==window?parent:window).addEventListener('hashchange',()=>{if(/jona|reset/i.test((parent!==window?parent:window).location.hash))(parent!==window?parent:window).location.reload()})}catch(e){}
 try{const s=JSON.parse(localStorage.getItem('thick-q3')||'{}');A=s.A||{};cur=s.cur||0;lastBreak=s.lb||0}catch(e){}
 const store=()=>{try{localStorage.setItem('thick-q3',JSON.stringify({A,cur,lb:lastBreak}));$('saved').textContent='Saved'}catch(e){}};
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
@@ -680,7 +687,7 @@ const TIPS={"outsourced": "Add something you hand off", "moveMore": "Add somethi
 new MutationObserver(()=>{const q=curQ();if(!q)return;document.querySelectorAll('#stage #plus,#stage #add,#stage #addl').forEach(b=>{if(b.dataset.tip)return;b.dataset.tip=TIPS[q.id]||'Add your own';b.classList.add('tipd')})}).observe(document.getElementById('stage'),{childList:true,subtree:true});
 /* views: 'welcome' | 'resume' | 'break' | 'find' | number (index into SEQ) */
 $('steps').removeAttribute('aria-hidden');$('steps').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b||view==='welcome')return;const k=+b.dataset.sec,i=SEQ.findIndex(x=>x.k==='intro'&&x.s===k);if(i<0)return;if(rec)rec.stop();if(view==='break')stopTimer();view=i;render();window.scrollTo(0,0)});
-let view=cur?'resume':'welcome';let fixing=false;try{fixing=localStorage.getItem('thick-fix')==='1'}catch(e){}
+let view=cur?'resume':'welcome';if(DIDRESET)setTimeout(()=>toast('Reset. Starting fresh.'),400);let fixing=false;try{fixing=localStorage.getItem('thick-fix')==='1'}catch(e){}
 document.addEventListener('click',e=>{if(e.target.closest('#tosum')){view='find';render();window.scrollTo(0,0)}});
 const setFix=v=>{fixing=v;try{localStorage.setItem('thick-fix',v?'1':'0')}catch(e){}};
 const nextOpen=()=>{const it=item(),from=it&&it.k==='q'?it.i:-1;for(let k=1;k<=Q.length;k++){const j=(from+k)%Q.length;if(j!==from&&!answered(Q[j]))return j}return -1};
@@ -1028,7 +1035,7 @@ function reads(){const out=[];
   const top1=id=>{const v=A[id],arr=Array.isArray(v)?v:(v?[v]:[]),sc={};arr.forEach((l,k)=>{const o=FEEL.find(x=>x[0]===l);if(o)addTags(sc,o[1],k===0?1:.5)});const t=top(sc);return [arr,t[0]?ARCH[t[0][0]]:'',t[1]?ARCH[t[1][0]]:'']};
   const [nowA,nowR,nowS]=top1('feelNow'),[wantA,wantR,wantS]=top1('feelWant');const mix2=(r,s)=>r?` (mostly ${r}${s?`, with some ${s}`:''})`:'';
   if(nowA.length&&wantA.length)out.unshift(['Today vs. where you want to go',`Today, thic comes across as ${nowA.join(', then ').toLowerCase()}${mix2(nowR,nowS)}. You want it to feel ${wantA.join(', then ').toLowerCase()}${mix2(wantR,wantS)}. ${nowR&&wantR&&nowR!==wantR?`That’s the shift the rebrand has to make: ${nowR} → ${wantR}.`:'You’re close to where you want to be, so the rebrand sharpens it rather than changes it.'}`,'From questions 35 and 36.']);
-  if(p&&(p.love||[]).length){const o=P.o[p.love[0]];out.push(['Packaging',`You picked “${o[0]}.” Shelf visibility comes mostly from color blocking, unique shapes and a strong brand mark. Brands that change packaging people already recognize can lose sales: Tropicana and Gatorade both saw double-digit drops after redesigns.`,'Packaging World, “Wins and losses at the shelf.”'])}
+  const pk=v=>Object.entries(p||{}).filter(x=>x[1]===v&&PACKS[+x[0]]).map(x=>PACKS[+x[0]].n),pS=pk('s'),pY=pk('y');if(pS.length||pY.length){out.push(['Packaging',`${pS.length?`She starred ${pS.join(', ')}. `:''}${pY.length?`She hearted ${pY.join(', ')}. `:''}Shelf visibility comes mostly from color blocking, unique shapes and a strong brand mark. Brands that change packaging people already recognize can lose sales: Tropicana and Gatorade both saw double-digit drops after redesigns.`,'Packaging World, “Wins and losses at the shelf.”'])}
   return out}
 function jresView(m){let k='';try{k=localStorage.getItem('thick-jkey')||''}catch(e){}
   if(!live()){m.innerHTML='<div class="card"><h2 class="q">Her latest answers</h2><p class="help">This works once the sheet is connected. Paste the web app link into the page first.</p></div>';return}
