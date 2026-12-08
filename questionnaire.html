@@ -649,6 +649,8 @@ const NUM=['zero','one','two','three','four','five'];
 const SEQ=[];SECTIONS.forEach((_,s)=>{SEQ.push({k:'intro',s});Q.forEach((q,i)=>{if(q.s===s)SEQ.push({k:'q',i,s})})});
 
 let A={},cur=0,lastBreak=0;
+const PHASH=(()=>{let h=location.hash+location.search;try{h+=parent.location.hash+parent.location.search}catch(e){}return h})();
+if(/reset/i.test(PHASH)){try{['thick-q3','thick-fix'].forEach(k=>localStorage.removeItem(k))}catch(e){}}
 try{const s=JSON.parse(localStorage.getItem('thick-q3')||'{}');A=s.A||{};cur=s.cur||0;lastBreak=s.lb||0}catch(e){}
 const store=()=>{try{localStorage.setItem('thick-q3',JSON.stringify({A,cur,lb:lastBreak}));$('saved').textContent='Saved'}catch(e){}};
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
@@ -664,13 +666,13 @@ function complete(q){const a=A[q.id];
   return answered(q)}
 
 /* Jona's view: add #jona to the link, or tap the QUESTIONNAIRE title 3 times. Shows section colors and title cards. */
-let JONA=/jona/i.test(location.hash+location.search);try{if(localStorage.getItem('thick-jona')==='1')JONA=true}catch(e){}
+let JONA=/jona/i.test(PHASH);try{if(localStorage.getItem('thick-jona')==='1')JONA=true}catch(e){}
 function jmap(){let el=$('jmap');if(!el){el=document.createElement('div');el.id='jmap';$('steps').after(el)}
   const it=item(),nm=['Orange','Chartreuse','Violet'];
   $('steps').innerHTML=SECTIONS.map((S,k)=>`<b data-sec="${k}" title="${esc(S[0])}" style="background:${ACC[k%3][0]};opacity:${it&&it.s===k?1:.45}"></b>`).join('');
   el.innerHTML=`<div class="jt">${SEQ.map((x,k)=>`<i data-go="${k}" title="${x.k==='intro'?'Title card: '+esc(SECTIONS[x.s][0]):esc(Q[x.i].q)}" class="${x.k==='intro'?'ti':''} ${k===view?'now':''}" style="--c:${ACC[x.s%3][0]}"></i>`).join('')}</div>
-  <div style="text-align:center"><button class="wlink" id="jbrk" style="margin-top:6px">Preview the break card ↗</button> <button class="wlink" id="jres" style="margin-top:6px">Her latest answers ↗</button></div><details class="jl"><summary>Section map · ${SECTIONS.length} sections · ${Q.length} questions · ${SECTIONS.length} title cards</summary><table>${SECTIONS.map((S,k)=>`<tr data-go="${SEQ.findIndex(x=>x.k==='intro'&&x.s===k)}"><td><span style="background:${ACC[k%3][0]}"></span></td><td>${String(k+1).padStart(2,'0')}</td><td><b>${esc(S[0])}</b>${S[1]?' · '+esc(S[1]):''}</td><td>${nm[k%3]} ${ACC[k%3][0]}</td><td>Title card + ${Q.filter(q=>q.s===k).length} questions</td></tr>`).join('')}</table><p>Big black ticks are title cards. Tap any tick or row to jump there. This view only shows with #jona on the link.</p></details>`;
-  el.onclick=e=>{if(e.target.id==='jres'){view='jres';render();window.scrollTo(0,0);return}if(e.target.id==='jbrk'){BK_N++;view='break';render();window.scrollTo(0,0);return}const g=e.target.closest('[data-go]');if(!g)return;view=+g.dataset.go;render();window.scrollTo(0,0)}}
+  <div style="text-align:center"><button class="wlink" id="jbrk" style="margin-top:6px">Preview the break card ↗</button> <button class="wlink" id="jres" style="margin-top:6px">Her latest answers ↗</button> <button class="wlink" id="jclr" style="margin-top:6px">Clear my test answers</button></div><details class="jl"><summary>Section map · ${SECTIONS.length} sections · ${Q.length} questions · ${SECTIONS.length} title cards</summary><table>${SECTIONS.map((S,k)=>`<tr data-go="${SEQ.findIndex(x=>x.k==='intro'&&x.s===k)}"><td><span style="background:${ACC[k%3][0]}"></span></td><td>${String(k+1).padStart(2,'0')}</td><td><b>${esc(S[0])}</b>${S[1]?' · '+esc(S[1]):''}</td><td>${nm[k%3]} ${ACC[k%3][0]}</td><td>Title card + ${Q.filter(q=>q.s===k).length} questions</td></tr>`).join('')}</table><p>Big black ticks are title cards. Tap any tick or row to jump there. This view only shows with #jona on the link.</p></details>`;
+  el.onclick=e=>{if(e.target.id==='jclr'){const t=e.target;if(!t.dataset.arm){t.dataset.arm=1;t.textContent='Tap again to clear everything on this device';return}try{['thick-q3','thick-fix'].forEach(k=>localStorage.removeItem(k))}catch(x){}A={};cur=0;lastBreak=0;fixing=false;view='welcome';render();toast('Cleared.');return}if(e.target.id==='jres'){view='jres';render();window.scrollTo(0,0);return}if(e.target.id==='jbrk'){BK_N++;view='break';render();window.scrollTo(0,0);return}const g=e.target.closest('[data-go]');if(!g)return;view=+g.dataset.go;render();window.scrollTo(0,0)}}
 document.querySelector('h1').addEventListener('click',(()=>{let n=0,t;return()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,600);if(n>=3){JONA=!JONA;try{localStorage.setItem('thick-jona',JONA?'1':'0')}catch(e){}if(!JONA&&$('jmap'))$('jmap').remove();toast(JONA?'Jona view on':'Jona view off');render()}}})());
 
 /* hover labels for every + button */
