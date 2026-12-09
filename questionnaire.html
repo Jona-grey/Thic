@@ -610,6 +610,8 @@ const Q=[
 
  {s:7,id:'hate',t:'comp',q:'Name one brand you’d hate thic to be compared to.',h:'Then tell us what about them.',o:[['Their quality'],['Their look'],['What they stand for'],['How they talk'],['Who they sell to'],['What’s in it']]},
  {s:7,id:'fear',t:'single',lens:'darkling',note:1,q:'What’s your biggest worry for thic?',o:[['Becoming invisible or forgotten','WA2'],['Losing the trust we’ve built','MO1 SO1'],['Selling out','AR1 AN1'],['Being misunderstood','AL1 PH1'],['Blending in with everyone else','AR1 SE1'],['Growing past what we do well','SO1 AL1']]},
+ {s:7,id:'slowMove',t:'multi',max:2,min:2,order:1,req:1,lens:'darkling',note:1,q:'When sales slow down, what’s your first move?',o:[['Offer a deal to get jars moving','WA2 MO1'],['Refresh the look so it feels current','SE2 MU1'],['Tease what’s coming next to keep people excited','DR2 AL1'],['Work harder until we see the results','WR2 SO1'],['Get bolder and take a stand against the big brands','AN2 HA1'],['Take more time to make it even better before pushing','AR2 PH1']]},
+ {s:7,id:'bigStore',t:'multi',max:2,min:2,order:1,req:1,lens:'darkling',note:1,q:'A big store wants to carry thic, but asks for changes. Which would you say yes to?',o:[['Whatever they need. We’ll make it work','MO2 WA1'],['A flashier jar that pops on the shelf','MU2 SE1'],['Lead with the health benefits','AL2 DR1'],['Only if it’s on our terms','SO2 WR1'],['An edgy, funny campaign to get noticed','HA2 AN1'],['Explain why thic is the smarter choice','PH2 AR1']]},
  {s:7,id:'notCustomer',t:'text',q:'Who’s not your customer?',ph:'For example: someone who only wants the cheapest protein snack and doesn’t care how it’s made…'},
  {s:7,id:'never',t:'text',q:'We will never be the brand that…',h:'Finish the sentence.',ph:'For example: hides sugar behind a health claim…'},
  {s:7,id:'banned',t:'banned',lens:'darkling',q:'Any words you never want thic to use?',h:'Optional. Words that make you cringe. Type your own, or tap Show examples.'},
@@ -1042,8 +1044,7 @@ function score(){
   ['myFear','tells'].forEach(id=>(A[id]||[]).forEach(l=>{const q=Q.find(x=>x.id===id),o=q.o.find(o=>o[0]===l);if(o)addTags(L.darkling,o[1],.4)}));
   const KW={WR:'protein|workout|gym|gains|macros|fuel|lift|train',MU:'delicious|creamy|indulg|treat|heaven|amazing|obsessed|love',PH:'ingredient|clean|healthy|nutrition|label|sugar',MO:'kids|family|mom|care|comfort',HA:'lol|haha|funny|crazy|dangerous|addict',SO:'best|premium|quality|perfect|worth',SE:'new|try|discover|different',AR:'unique|creative|never had|original',WA:'everyone|my friends|coworker|our gym|team',AL:'finally|game changer|can’t believe|changed'};
   const rv=((A.reviews||'')+' '+(A.describe||'')).toLowerCase();if(rv.trim())Object.entries(KW).forEach(([k,p])=>{const n=(rv.match(new RegExp(p,'g'))||[]).length;if(n)L.echo[k]=(L.echo[k]||0)+Math.min(n,4)*.5});
-  /* the Darkling also carries the shadow of the strongest Anchor and Shroud reads */
-  [['anchor',.6],['shroud',.4]].forEach(([k,w])=>{const t=top(L[k])[0];if(t)L.darkling[t[0]]=(L.darkling[t[0]]||0)+t[1]*w});
+  /* Darkling comes only from her fear answers, banned words and the founder's fear tells (Dec 9: no copy of the top Anchor/Shroud) */
   return L;
 }
 const top=sc=>Object.entries(sc).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
