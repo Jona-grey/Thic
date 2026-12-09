@@ -553,6 +553,8 @@ const WORD_ORDER=[0,17,5,14,9,22,3,19,11,12,7,15,1,20,6,23,2,13,10,16,4,21,8,18]
 const Q=[
  {s:0,id:'names',t:'fields',q:'What’s the business called?',h:'We filled in what we know. Change anything that’s off.',pre:{0:'BeetzEats LLC',1:'thic'},fields:[['Legal business name','Legal name'],['Name customers see','Brand name']]},
  {s:0,id:'founded',t:'fields',q:'What is thic’s official founding date?',h:'The day thic began. We’ll use it as thic’s founder’s date, so it’s worth getting exact.',fields:[['Founding date','','date']]},
+ {s:0,id:'channels',t:'fields',q:'Where does thic show up online?',h:'Your website and any social accounts, even if you don’t sell there. Leave blank anything you don’t have.',fields:[['Website','https://'],['Instagram','@'],['TikTok','@'],['Anywhere else','For example: Facebook, an email list']]},
+ {s:0,id:'postOn',note:1,t:'multi',excl:'None yet',q:'Where do you actually post?',h:'The ones you use at least once a month.',o:[['Instagram'],['TikTok'],['Facebook'],['Email newsletter'],['Website or blog'],['None yet']]},
  {s:0,id:'team',t:'single',note:1,q:'How many people work on thic?',h:'Count yourself, your kitchen staff, freelancers and agencies.',o:[['Just me'],['2 to 5'],['6 to 15'],['16 or more']]},
  {s:0,id:'outsourced',note:1,t:'multi',q:'What do you hand off to someone outside the business?',h:'We filled in what we know. Tap to change anything.',plusOther:1,ex:'recipe testing',pre:['Delivery and driving','Design','Social media','Website'],o:[['Design'],['Social media'],['Website'],['Photo and video'],['Delivery and driving'],['Bookkeeping'],['Production']]},
  {s:0,id:'timeSink',note:1,t:'multi',other:1,hideIf:['outsourced',{'Deliveries and restocking':'Delivery and driving','Making the product':'Production','Social media':'Social media','Bookkeeping':'Bookkeeping'}],q:'What takes up most of your time that you wish someone else handled?',o:[['Deliveries and restocking'],['Making the product'],['Selling to new stores'],['Social media'],['Emails and admin'],['Bookkeeping'],['Packaging and labeling'],['Customer messages']]},
@@ -561,7 +563,7 @@ const Q=[
  {s:1,id:'hero',t:'text',short:1,q:'What is your hero flavor?',h:'The one thic is known for.',ph:'For example: Strawberry Cheesecake…'},
  {s:1,id:'heroWhy',t:'single',note:1,q:'Is that the flavor that sells the most, or the one you’re best known for?',h:'These are often different, and the gap tells us something.',o:[['It sells the most'],['It’s what we’re known for'],['Both'],[NT,'',1]]},
  {s:1,id:'flavors',t:'fields',q:'Not counting your hero flavor, what are your next four most popular flavors?',h:'Just the names.',fields:[['Second','Flavor'],['Third','Flavor'],['Fourth','Flavor'],['Fifth','Flavor']]},
- {s:1,id:'pnl',t:'upload',q:'To do our job well, we need your P&L for the last two years.',h:'Leave blank what you don’t know. Rough is fine.',list:['Sales for each of the last two years, so we can compare year over year','All your costs: ingredients, jars, lids and labels','Equipment and kitchen costs','Delivery costs','Anything else you track'],accept:'.pdf,.xlsx,.xls,.csv,.numbers,image/*'},
+ {s:1,id:'pnl',t:'upload',q:'To do our job well, we need your P&L for the last two years.',h:'Leave blank what you don’t know. Rough is fine.',list:['Sales for each of the last two years, so we can compare year over year','All your costs: ingredients, jars, lids and labels','Equipment and kitchen costs','Delivery costs','Your price per jar: what stores pay you, and what customers pay on the shelf','Anything else you track'],accept:'.pdf,.xlsx,.xls,.csv,.numbers,image/*'},
  {s:1,id:'accountCost',t:'money',note:1,q:'What does it cost to land one new store?',h:'Samples, demos, gas, fees. A rough guess is fine.',o:['Under $50','$50 to $150','$150 to $400','$400 or more']},
  {s:1,id:'marketing',t:'lines',q:'What do you spend on marketing each month?',h:'One line at a time. Tap + to add anything we missed.',lines:[['Paid ads','range',MONEY.concat(['We currently don’t run ads'])],['Social media manager','num',500],['Photo and video','num'],['Influencers and athletes','num'],['Email and texts','num'],['Samples and sampling events','num',null,'event']]},
 
@@ -579,10 +581,14 @@ const Q=[
  {s:3,id:'lose',t:'text',q:'If thic disappeared tomorrow, the world would lose…',h:'Finish the sentence.',ph:'For example: the one dessert that doesn’t feel like cheating…'},
  {s:3,id:'truth',t:'text',q:'What do you believe is true that most dessert and protein brands ignore, or would never say out loud?',ph:EX('most protein desserts are made to sell, not to taste good')},
  {s:3,id:'motive',t:'single',lens:'anchor',note:1,q:'What is thic here to do?',o:[['Protect something that already works','MO2 WA1'],['Make something that works even better','AR2 PH1'],['Offer a real alternative','SE2 DR1'],['Replace what’s out there','WR2 SO1'],['End what’s out there','AN2 HA1'],['Change how people feel about dessert','AL2 MU1']]},
+ {s:3,id:'stoodFor',t:'multi',max:2,min:2,order:1,req:1,lens:'anchor',note:1,q:'Years from now, what do you want people to say thic stood for?',o:[['It never cut corners','SO2 PH1'],['It took care of people','MO2 WA1'],['It made people feel something','MU2 DR1'],['It proved you don’t have to choose between good and good for you','AL2 AR1'],['It fought for people who were told no','WR2 SE1'],['It broke the rules of dessert','AN2 HA1']]},
+ {s:3,id:'neverGive',t:'multi',max:2,min:2,order:1,req:1,lens:'anchor',note:1,q:'If thic had to give up almost everything to survive, what would you never give up?',o:[['My recipes, exactly as they are','SO2 WA1'],['The people who’ve been with us from the start','MO2 DR1'],['The feeling it gives people','MU2 HA1'],['Being honest about what’s in the jar','PH2 WR1'],['The freedom to do it our way','AN2 SE1'],['The chance to keep making it better','AR2 AL1']]},
 
  {s:4,id:'hard',t:'single',lens:'helm',note:1,q:'When a decision is hard, what wins?',o:[['Get it right and hold the standard, even if it’s slower','SO2 PH1'],['What’s best for the people who already count on us','MO2 WA1'],['The bold move, then we fight to win it','WR2 AN1'],['The new path, even if no one’s tried it','SE2 AL1'],['What’s original and feels true to thic','AR2 MU1'],['Whatever brings the most joy and keeps it fun','HA2 DR1']]},
  {s:4,id:'saidNo',t:'text',q:'What has thic said no to that other brands say yes to?',h:'A store, a deal, an ingredient, a kind of customer. Anything.',ph:EX('we turned down a store that wanted us to cut the protein')},
  {s:4,id:'decide',t:'scale',lens:'helm',q:'How does thic make decisions?',h:'Slide to where thic sits today, not where you want it to be.',sl:[['React to the market','Set the direction','WA1 MO1','SO1 WR1 AL1'],['Decide together','Founder decides','WA1 MO1','SO1 WR1'],['Play it safe','Take the risk','SO1 MO1 PH1','AN1 SE1 AL1']]},
+ {s:4,id:'firstMove',t:'multi',max:2,min:2,order:1,req:1,lens:'helm',note:1,q:'When something new comes up, like a store asking for a flavor you don’t make, what do you do first?',o:[['Look at the numbers and think it through','PH2 SO1'],['Trust my gut. I usually just know','AL2 MU1'],['Ask the people it affects','MO2 WA1'],['Try it small and see what happens','SE2 HA1'],['Decide fast and keep moving','WR2 AN1'],['Sleep on it, then picture something no one’s done','DR2 AR1']]},
+ {s:4,id:'leadWith',t:'multi',max:2,min:2,order:1,req:1,lens:'helm',note:1,q:'When you tell someone why thic is worth it, what do you lead with?',o:[['The facts: protein, ingredients, the numbers','PH2 SO1'],['The story of how it started','DR2 MO1'],['It’s good. Try it.','WR2 WA1'],['Hand them a spoon and let them find out','SE2 AR1'],['Make them laugh first','HA2 MU1'],['Flip what they think dessert has to be','AN2 AL1']]},
 
  {s:5,id:'describe',t:'text',q:'How do customers describe thic to a friend who’s never heard of it?',h:'Real quotes are perfect.',ph:EX('it’s cheesecake, but it’s actually good for you')},
  {s:5,id:'wrong',t:'text',q:'What do people get wrong about thic most often?',h:'The thing you keep having to correct.',ph:EX('people think it’s a protein shake in a jar')},
@@ -606,6 +612,7 @@ const Q=[
  {s:7,id:'fear',t:'single',lens:'darkling',note:1,q:'What’s your biggest worry for thic?',o:[['Becoming invisible or forgotten','WA2'],['Losing the trust we’ve built','MO1 SO1'],['Selling out','AR1 AN1'],['Being misunderstood','AL1 PH1'],['Blending in with everyone else','AR1 SE1'],['Growing past what we do well','SO1 AL1']]},
  {s:7,id:'notCustomer',t:'text',q:'Who’s not your customer?',ph:'For example: someone who only wants the cheapest protein snack and doesn’t care how it’s made…'},
  {s:7,id:'never',t:'text',q:'We will never be the brand that…',h:'Finish the sentence.',ph:'For example: hides sugar behind a health claim…'},
+ {s:7,id:'banned',t:'banned',lens:'darkling',q:'Any words you never want thic to use?',h:'Optional. Words that make you cringe. Type your own, or tap Show examples.'},
  {s:7,id:'villain',t:'text',q:'If thic had a villain, what would it be?',h:'Not a competitor. A force, a habit, a system.',ph:'For example: guilt about eating dessert, or protein that tastes like chalk…'},
 
  {s:8,id:'reviews',t:'text',up:'image/*',upl:'Upload screenshots',q:'Paste a few things customers have said about thic.',h:'Reviews, texts, DMs, comments, or things people told you in person. Their exact words are best.',ph:'For example: “I didn’t believe it had protein in it”…'},
@@ -614,6 +621,8 @@ const Q=[
  {s:8,id:'eLens3',note:1,t:'single',lens:'echo',plusOther:1,ex:'they both hate fake food',q:'What do your customers and thic have in common?',h:'If thic and your customer were friends, what would they bond over?',o:[['They both work hard','WR2'],['They both care about doing it right','SO1 PH1'],['They both love really good food','MU2'],['They both look after people','MO2'],['They both keep it real','WA2'],['They both love trying new things','SE1 AR1']]},
  {s:8,id:'eLens4',note:1,t:'single',lens:'echo',plusOther:1,ex:'skipping the gym',q:'What are your customers a little scared of, but still want?',h:'The thing they reach for and feel a tiny bit guilty about.',o:[['Dessert, because it might undo their progress','MU2'],['Treating themselves','MU1 MO1'],['Standing out','AR2'],['Trying something new','SE2'],['Letting go of control','DR1 HA1'],['Breaking the rules','AN2']]},
  {s:8,id:'eLens5',note:1,t:'single',lens:'echo',plusOther:1,ex:'a friend’s recommendation',q:'What pulls them in first?',h:'The very first thing that makes someone pick up a jar.',o:[['The protein number','WR1 PH1'],['The taste','MU2'],['How the jar looks','AR1 SO1'],['Chef Beeta','SO1 MO1'],['The price','WA2'],['The fun flavors','HA1 SE1']]},
+ {s:8,id:'whoAge',note:1,t:'multi',max:2,q:'Roughly how old are most of your customers?',h:'Pick up to two.',o:[['Under 25'],['25 to 34'],['35 to 44'],['45 to 54'],['55 or older']]},
+ {s:8,id:'whoGender',note:1,t:'single',q:'Who buys thic more?',o:[['Mostly women'],['Mostly men'],['About even']]},
  {s:8,id:'after',note:1,t:'multi',lens:'echo',min:5,max:5,req:1,q:'How do they want to feel after eating thic?',o:[['Like someone looked out for them','MO2'],['Fueled and strong','WR2'],['Good about what they ate','PH2'],['Like they treated themselves','MU2'],['Curious what flavor’s next','SE2'],['Like one of the regulars','WA2'],['Like their goal got closer','DR2'],['Like they found a secret','AR2'],['Like they had something premium','SO2'],['Like it made their day','HA2'],['Like dessert changed for them','AL2'],['Like they got away with something','AN2']]},
  {s:8,id:'when',note:1,t:'multi',plusOther:1,ex:'road trips',q:'When do people eat thic?',o:[['Breakfast'],['After a workout'],['Afternoon snack'],['Dessert after dinner'],['Late night'],['On the go']]},
  {s:8,id:'again',note:1,t:'multi',plusOther:1,ex:'their kids ask for it',q:'Why do people buy it again?',o:[['The taste'],['The protein'],['It’s convenient'],['It fits their diet'],['A new flavor to try'],['They love the brand'],['Their gym or café always has it'],['It’s worth the price']]},
@@ -647,7 +656,8 @@ const Q=[
  {s:13,id:'uploads',t:'uploads',note:1,q:'We’re only as good as our research and our resources.',h:'Upload anything that helps us move the process forward. Anything you already sent shows as done.'},
  {s:13,id:'theme',t:'single',plusOther:1,ex:'rest',lens:'founder',q:'What do you need most this season?',h:'Your pick fills the scrolling bar on your dashboard with quotes on that theme.',o:[['Focus','PH2 AR1'],['Courage','WR2 AN1'],['Patience','MO2 WA1'],['Discipline','SO2 SE1'],['Joy','HA2 MU1'],['Faith','AL2 DR1'],['Trust','MO1 SO1'],['Vulnerability','MU1 DR1'],['Acceptance','WA2 MO1'],['Perception','PH1 SE1']]},
  {s:13,id:'birth',t:'birth',q:'Just for fun: when and where were you born?',h:'Optional. We use human design, astrology, numerology and Carl Jung’s analytical psychology to build the best brand identity. This only helps us do a better job. If you don’t know the exact time, a best guess is fine.'},
- {s:13,id:'anything',t:'text',q:'Anything else we should know?',h:'Optional.',ph:EX('I have a big event coming up in March')}
+ {s:13,id:'anything',t:'text',q:'Anything else we should know?',h:'Optional.',ph:EX('I have a big event coming up in March')},
+ {s:13,id:'northStar',t:'text',short:1,q:'What’s thic’s North Star goal?',h:'The one goal everything works toward. Every decision gets checked against it.',ph:'For example: 500 jars a week…'}
 ];
 Q.forEach(q=>{if(q.req==null)q.req=q.t==='pile'||q.t==='swipe'||q.t==='packs'||q.t==='words'||!!(q.lens&&['single','multi','scale'].includes(q.t))});
 
@@ -667,6 +677,8 @@ let DEMO=false;const SK=()=>DEMO?'thick-demo':'thick-q3',FK=()=>DEMO?'thick-demo
 const loadState=()=>{A={};cur=0;lastBreak=0;try{const s=JSON.parse(localStorage.getItem(SK())||'{}');A=s.A||{};cur=s.cur||0;lastBreak=s.lb||0}catch(e){}};loadState();
 const store=()=>{try{localStorage.setItem(SK(),JSON.stringify({A,cur,lb:lastBreak}));$('saved').textContent='Saved'}catch(e){}};
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
+const BANNED=[['Guilt-free','MO'],['Sinful','MO'],['Skinny','MU'],['Bikini body','MU'],['Cheat day','WR'],['No excuses','WR'],['Elite','SO'],['Not for everyone','SO'],['Clean eating','PH'],['Empty calories','PH'],['Superfood','AL'],['Miracle','AL'],['Life-changing','DR'],['Best you’ve ever had','DR'],['Fattening','HA'],['Dad bod','HA'],['Toxic','AN'],['Poison','AN'],['Hack','SE'],['Trending','SE'],['Viral','WA'],['Everyone’s favorite','WA'],['Artisanal','AR'],['Curated','AR']];
+const BANNED_LEGAL=['Healthy','High protein','Low sugar','Light'];
 const filled=v=>v!=null&&v!==''&&!(Array.isArray(v)&&!v.length)&&!(typeof v==='object'&&!Array.isArray(v)&&!Object.values(v).some(filled));
 const answered=q=>filled(A[q.id]);
 function complete(q){const a=A[q.id];
@@ -887,6 +899,20 @@ const BUILD={
    b.innerHTML=v.rows.map((s,r)=>`<div class="drow ${q.cols.length===3?'c3':''}${r>=q.n?' hasrm':''}">${r>=q.n?`<button class="xrm rmin" data-x="${r}" aria-label="Remove">${XS}</button>`:''}${q.cols.map((c,i)=>`<label>${esc(c[0])}<input class="in" data-r="${r}" data-k="${i}" type="${c[2]||'text'}" placeholder="${esc(c[1]||'')}" value="${esc(s[i]||'')}"></label>`).join('')}</div>`).join('')+`<button class="mline addline addrowbtn" id="add" aria-label="Add another">+</button>`;
    b.oninput=e=>{const t=e.target;if(t.dataset.r==null)return;const o=clone(A[q.id]&&A[q.id].rows?A[q.id]:v);o.rows[t.dataset.r][t.dataset.k]=t.value;set(q.id,o)};
    b.onclick=e=>{if(e.target.id==='add'){const o=clone(A[q.id]&&A[q.id].rows?A[q.id]:v);o.rows.push({});set(q.id,o);render()}const x=e.target.closest('[data-x]');if(x){const o=clone(A[q.id]);o.rows.splice(+x.dataset.x,1);set(q.id,o);render()}}},
+ banned(q,b){const g=()=>{const v=A[q.id]||{};return {rows:(v.rows&&v.rows.length?v.rows:['']).slice(),picks:(v.picks||[]).slice()}};const v=g();
+   b.innerHTML=v.rows.map((w,r)=>`<div class="drow${r?' hasrm':''}">${r?`<button class="xrm rmin" data-x="${r}" aria-label="Remove">${XS}</button>`:''}<label>Word or phrase<input class="in" data-r="${r}" placeholder="For example: guilt-free" value="${esc(w||'')}"></label></div>`).join('')+`<button class="mline addline addrowbtn" id="add" aria-label="Add another">+</button>`
+   +(v.picks.length?`<div class="meta" style="margin-top:14px">From the examples</div><div class="chips" style="justify-content:center;margin-top:6px">${v.picks.map(p=>`<button class="chip" data-un="${esc(p)}" aria-pressed="true">${esc(p)} ×</button>`).join('')}</div>`:'')
+   +`<div style="text-align:center;margin-top:12px"><button type="button" class="wlink" id="bex">Show examples<span class="arr">↗</span></button></div>`;
+   const save=o=>{set(q.id,{rows:o.rows,picks:o.picks})};
+   b.oninput=e=>{const t=e.target;if(t.dataset.r==null)return;const o=g();o.rows[+t.dataset.r]=t.value;save(o)};
+   b.onclick=e=>{if(e.target.id==='add'){const o=g();o.rows.push('');save(o);render();return}
+     const x=e.target.closest('[data-x]');if(x){const o=g();o.rows.splice(+x.dataset.x,1);save(o);render();return}
+     const u=e.target.closest('[data-un]');if(u){const o=g();o.picks=o.picks.filter(p=>p!==u.dataset.un);save(o);render();return}
+     if(e.target.closest('#bex')){let ord=A[q.id+'_ord'];if(!ord||ord.length!==BANNED.length){ord=[...BANNED.keys()];for(let i=ord.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]]}set(q.id+'_ord',ord)}
+       const chip=w=>`<button class="chip" data-bw="${esc(w)}" aria-pressed="${g().picks.includes(w)}">${esc(w)}</button>`;
+       popup('Words food brands avoid',`<p style="text-align:center!important">Tap any that feel wrong for thic. Tap again to undo.</p><div class="chips" style="justify-content:center">${ord.map(i=>chip(BANNED[i][0])).join('')}</div><p style="text-align:center!important;margin-top:16px"><span>Only if your jar qualifies.</span> These are label claims with federal rules.</p><div class="chips" style="justify-content:center">${BANNED_LEGAL.map(chip).join('')}</div>`);
+       const pb=document.querySelector('.pop');pb.addEventListener('click',ev=>{const c=ev.target.closest('[data-bw]');if(!c)return;const o=g(),w=c.dataset.bw,k=o.picks.indexOf(w);if(k<0)o.picks.push(w);else o.picks.splice(k,1);save(o);c.setAttribute('aria-pressed',k<0);});
+       const obs=new MutationObserver(()=>{if(!document.body.contains(pb)){obs.disconnect();render()}});obs.observe(document.body,{childList:true})}}},
  waste(q,b){if(A[q.id]===undefined){A[q.id]={who:'Me'};store()}const v=A[q.id];const WH=[['Me','Because this is consignment, you carry the risk.'],['The store','The store pays for what expires.'],['Split','You and the store share the loss.']];
    b.innerHTML=`<div class="rows"><label class="meta" style="display:block">Roughly how many jars go to waste a month?<input class="in" data-k="jars" type="number" min="0" inputmode="numeric" placeholder="For example: 12" value="${esc(v.jars===NT?'':v.jars||'')}" style="margin-top:4px"></label>
    <label class="meta" style="display:block">Shelf life of a jar, in days<input class="in" data-k="days" inputmode="numeric" placeholder="For example: 14" value="${esc(v.days||'')}" style="margin-top:4px"></label>
@@ -1009,6 +1035,7 @@ function score(){
     if(q.t==='multi')(a||[]).forEach((l,k)=>{const o=q.o.find(o=>o[0]===l);if(o)addTags(sc,o[1],q.order?(k===0?1:.5):q.max===2?1:.8)});
     if(q.t==='words')(a||[]).forEach(w=>{const o=WORDS.find(x=>x[0]===w);if(o)addTags(sc,o[1],.6)});
     if(q.t==='scale')q.sl.forEach((s,i)=>{const v=(a[i]||4)-4;if(v>0)addTags(sc,s[3],v/3);if(v<0)addTags(sc,s[2],-v/3)});
+    if(q.t==='banned')((a&&a.picks)||[]).forEach(w=>{const o=BANNED.find(x=>x[0]===w);if(o)addTags(sc,o[1],.5)});
     if(q.t==='pile'){(a.love||[]).forEach(i=>addTags(sc,q.o[i][1],q.love===1?1:.7));(a.hate||[]).forEach(i=>addTags(sc,q.o[i][1],-.4))}
   });
   /* founder fears and tells also show the founder's shadow */
@@ -1030,18 +1057,18 @@ function gaps(){const g=[];
 function reads(){const out=[];
   const f=A.fonts,c=A.colors,p=A.pack;const F=Q.find(q=>q.id==='fonts'),C=Q.find(q=>q.id==='colors'),P=Q.find(q=>q.id==='pack');
   if(f&&(f.love||[]).length){const tr=f.love.map(i=>F.o[i][3]).join(','),r=(tr.match(/round/g)||[]).length,an=(tr.match(/angular/g)||[]).length;
-    out.push(['Type',`You leaned ${r>an?'rounder':an>r?'more angular':'evenly between rounded and angular'} (${f.love.length} loves: ${f.love.map(i=>ARCH[F.o[i][1].slice(0,2)]).join(', ')}). In taste studies, people match rounder type with “sweet” and angular type with bitter, salty or sour, and rounder type is liked more and read more easily. ${r>an?'That fits a dessert.':an>r?'That can fight a dessert, so we’d balance it.':'There’s room to go either way.'}`,'Velasco, Woods, Hyndman & Spence, “The Taste of Typeface,” i-Perception, 2015. Henderson, Giese & Cote, Journal of Marketing, 2004.'])}
+    out.push(['Type',`She leaned ${r>an?'rounder':an>r?'more angular':'evenly between rounded and angular'} (${f.love.length} loves: ${f.love.map(i=>ARCH[F.o[i][1].slice(0,2)]).join(', ')}). In taste studies, people match rounder type with “sweet” and angular type with bitter, salty or sour, and rounder type is liked more and read more easily. ${r>an?'That fits a dessert.':an>r?'That can fight a dessert, so we’d balance it.':'There’s room to go either way.'}`,'Velasco, Woods, Hyndman & Spence, “The Taste of Typeface,” i-Perception, 2015. Henderson, Giese & Cote, Journal of Marketing, 2004.'])}
   if(c&&(c.love||[]).length){const L=c.love.map(i=>C.o[i]),H=(c.hate||[]).map(i=>C.o[i]);
     /* layer 1, Shade: which archetypes her loved palettes point to */
     const ar=[...new Set(L.map(o=>ARCH[o[1].slice(0,2)]))];
     /* layer 2, research: how those colors land on a dessert shelf */
     const cue=k=>L.filter(o=>o[4]===k).length,sw=cue('sweet'),bit=cue('bitter'),sour=cue('sour'),hi=L.filter(o=>o[3]==='high').length;
-    const fit=sw>bit&&sw>sour?'They sit in the pinks and reds shoppers read as sweet, so the look and the taste agree.':bit>sour?'Most lean dark (black, gray, deep purple), which shoppers read as bitter. Keep that look, and add one sweet accent, a pink or a red, so the jar doesn’t read bitter.':sour>bit?'Most lean yellow and green, which shoppers read as sour. Keep that energy, and add one sweet accent, a pink or a red, to pull it back toward dessert.':'Your picks are mixed, with no clear sweet signal. Make one pink or red your lead accent so the jar reads as dessert first.';
-    const sat=hi>=2?' You like bold, saturated color, which reads as more effective, so keep one strong color and let the rest support it.':' You lean softer and calmer, which feels premium but can disappear on a busy shelf, so plan one stronger accent.';
-    out.push(['Color',`Your loves (${L.map(o=>o[0]).join(', ')}) point to ${ar.join(', ')} in the Shade system.${H.length?` You pushed away from ${[...new Set(H.map(o=>ARCH[o[1].slice(0,2)]))].join(', ')}.`:''} ${fit}${sat}`,'Shade Visual Map for the archetypes. Labrecque & Milne, Journal of the Academy of Marketing Science, 2012. Spence & Velasco, Food Quality and Preference, 2018.'])}
+    const fit=sw>bit&&sw>sour?'They sit in the pinks and reds shoppers read as sweet, so the look and the taste agree.':bit>sour?'Most lean dark (black, gray, deep purple), which shoppers read as bitter. Keep that look, and add one sweet accent, a pink or a red, so the jar doesn’t read bitter.':sour>bit?'Most lean yellow and green, which shoppers read as sour. Keep that energy, and add one sweet accent, a pink or a red, to pull it back toward dessert.':'Her picks are mixed, with no clear sweet signal. Make one pink or red your lead accent so the jar reads as dessert first.';
+    const sat=hi>=2?' She likes bold, saturated color, which reads as more effective, so keep one strong color and let the rest support it.':' She leans softer and calmer, which feels premium but can disappear on a busy shelf, so plan one stronger accent.';
+    out.push(['Color',`Her loves (${L.map(o=>o[0]).join(', ')}) point to ${ar.join(', ')} in the Shade system.${H.length?` She pushed away from ${[...new Set(H.map(o=>ARCH[o[1].slice(0,2)]))].join(', ')}.`:''} ${fit}${sat}`,'Shade Visual Map for the archetypes. Labrecque & Milne, Journal of the Academy of Marketing Science, 2012. Spence & Velasco, Food Quality and Preference, 2018.'])}
   const top1=id=>{const v=A[id],arr=Array.isArray(v)?v:(v?[v]:[]),sc={};arr.forEach((l,k)=>{const o=FEEL.find(x=>x[0]===l);if(o)addTags(sc,o[1],k===0?1:.5)});const t=top(sc);return [arr,t[0]?ARCH[t[0][0]]:'',t[1]?ARCH[t[1][0]]:'']};
   const [nowA,nowR,nowS]=top1('feelNow'),[wantA,wantR,wantS]=top1('feelWant');const mix2=(r,s)=>r?` (mostly ${r}${s?`, with some ${s}`:''})`:'';
-  if(nowA.length&&wantA.length)out.unshift(['Today vs. where you want to go',`Today, thic comes across as ${nowA.join(', then ').toLowerCase()}${mix2(nowR,nowS)}. You want it to feel ${wantA.join(', then ').toLowerCase()}${mix2(wantR,wantS)}. ${nowR&&wantR&&nowR!==wantR?`That’s the shift the rebrand has to make: ${nowR} → ${wantR}.`:'You’re close to where you want to be, so the rebrand sharpens it rather than changes it.'}`,'From questions 35 and 36.']);
+  if(nowA.length&&wantA.length)out.unshift(['Today vs. where she wants to go',`Today, thic comes across as ${nowA.join(', then ').toLowerCase()}${mix2(nowR,nowS)}. She wants it to feel ${wantA.join(', then ').toLowerCase()}${mix2(wantR,wantS)}. ${nowR&&wantR&&nowR!==wantR?`That’s the shift the rebrand has to make: ${nowR} → ${wantR}.`:'She’s close to where she wants to be, so the rebrand sharpens it rather than changes it.'}`,'From questions 35 and 36.']);
   const pk=v=>Object.entries(p||{}).filter(x=>x[1]===v&&PACKS[+x[0]]).map(x=>PACKS[+x[0]].n),pS=pk('s'),pY=pk('y');if(pS.length||pY.length){out.push(['Packaging',`${pS.length?`She starred ${pS.join(', ')}. `:''}${pY.length?`She hearted ${pY.join(', ')}. `:''}Shelf visibility comes mostly from color blocking, unique shapes and a strong brand mark. Brands that change packaging people already recognize can lose sales: Tropicana and Gatorade both saw double-digit drops after redesigns.`,'Packaging World, “Wins and losses at the shelf.”'])}
   return out}
 /* ---------- demo mode: separate storage, no sheet, sample answers on demand ---------- */
@@ -1056,6 +1083,7 @@ function demoFill(){const R=a=>a[Math.floor(Math.random()*a.length)],pick=(a,n)=
     if(t==='text'||t==='story')D[q.id]='Sample answer for the demo.';
     else if(t==='fields')D[q.id]=FX[q.id]||(q.pre?{...q.pre}:Object.fromEntries(q.fields.map((f,i)=>[i,f[2]==='date'?'2021-03-14':ex(f[1])])));
     else if(t==='single')D[q.id]=R(q.o)[0];
+    else if(t==='banned'){D[q.id]={rows:['cheap'],picks:pick(BANNED,3).map(o=>o[0])}}
     else if(t==='multi'||t==='labelwish'){const n=q.min||Math.min(q.max||3,3);D[q.id]=pick(q.o,n).map(o=>o[0])}
     else if(t==='scale')D[q.id]=Object.fromEntries(q.sl.map((_,i)=>[i,1+Math.floor(Math.random()*7)]));
     else if(t==='pile'){const ix=pick(q.o.map((_,i)=>i),q.love+(q.hate||0)+1);D[q.id]={love:ix.slice(0,q.love),hate:ix.slice(q.love,q.love+(q.hate||0))}}
@@ -1072,7 +1100,7 @@ function demoFill(){const R=a=>a[Math.floor(Math.random()*a.length)],pick=(a,n)=
     else if(t==='jar')D[q.id]={size:'8 oz',lw:'3',lh:'2',shop:'Local Print Co'};
     else if(t==='uploads')D[q.id]={logo:['thic-logo.ai'],nut:['nutrition-facts.pdf']};
     else if(t==='birth')D[q.id]={date:'1988-04-12',time:'09:30',city:'Los Angeles, USA'};
-    else if(t==='swipe'){D[q.id]=PHOTOS.map(()=>R(['y','y','n','n','s']));D[q.id+'_res']=1}
+    else if(t==='swipe'){D[q.id]=PHOTOS.map(()=>R(['y','y','n','n','s']));D[q.id+'_res']=1;D[q.id+'_ord']=[...PHOTOS.keys()]}
     else if(t==='packs'){const ix=pick(PACKS.map((_,i)=>i),5);D[q.id]={[ix[0]]:'s',[ix[1]]:'y',[ix[2]]:'n',[ix[3]]:'n'}}
   });
   A=D;cur=SEQ.length-1;lastBreak=[...BREAK_AFTER];fixing=false;store();toast('Demo filled with sample answers.')}
@@ -1130,6 +1158,7 @@ function voiceRead(){const out=[];const sw=A.soundWant,S=Q.find(q=>q.id==='sound
   ${out.length?`<div class="read"><b>Sound</b>She wants thic to sound ${esc(out[0])}.</div>`:''}
   ${w.length?`<div class="read"><b>Five words</b>${esc(w.join(', '))}${A.words_own?` · her own: ${esc(A.words_own)}`:''}</div>`:''}
   ${V&&(V.love||[]).length?`<div class="read"><b>Lines that sound like thic</b>${V.love.map(i=>esc(VQ.o[i][0])).join('<br>')}${(V.hate||[]).length?`<br><br><b style="display:inline">Least like thic:</b> ${V.hate.map(i=>esc(VQ.o[i][0])).join(' ')}`:''}</div>`:''}
+  ${A.banned&&((A.banned.rows||[]).some(Boolean)||(A.banned.picks||[]).length)?`<div class="read"><b>Words to avoid</b>${esc([...(A.banned.rows||[]).filter(Boolean),...(A.banned.picks||[])].join(', '))}</div>`:''}
   ${A.persona?`<div class="read"><b>If thic were a person</b>${Object.values(A.persona).filter(Boolean).map(esc).join(' · ')}</div>`:''}</div>`}
 function shadeRead(L){const e=top(L.echo)[0],h=top(L.helm)[0],f=top(L.founder)[0];let out='';
   if(e){const g=ECHOGRID[e[0]];out+=`<div class="read"><b>Echo love language · ${ARCH[e[0]]}</b>${g[0]}.<br>Attachment style: ${g[1]}.<br>How thic should show care: ${g[2]}<div class="src">The Echo grid, Shade Tactics.</div></div>`}
@@ -1145,15 +1174,22 @@ function tacticsRead(L){const e=top(L.echo)[0],sh=top(L.shroud)[0],d=top(L.darkl
   if(sh){const t=TRIG[sh[0]];o+=`<div class="read"><b>Design cues · ${ARCH[sh[0]]} Shroud</b>Symbols: ${t.sym}.<br>Gestalt: ${t.ges}.<br>Language: ${t.lang}.</div>`}
   if(d){o+=`<div class="read"><b>Never do · ${ARCH[d[0]]} Darkling</b>${TRIG[d[0]].dark}.</div>`}
   return o?`<div class="lens"><h3>Tactics</h3><div class="d">From the Trigger Matrix and Sales Playbook</div>${o}<div class="src">Shade Tactics Trigger Matrix, Sales Playbook and master reference.</div></div>`:''}
+function picsRead(){const a=A.photo||[],O=A.photo_ord||[],ix=i=>O.length?O[i]:i,g=v=>a.map((x,i)=>x===v&&PHOTOS[ix(i)]?PHOTOS[ix(i)]:null).filter(Boolean);
+  const grid=(t,l)=>l.length?`<div class="lbl" style="margin-top:14px">${t} · ${l.length}</div><div class="sgrid">${l.map(src=>`<div class="sth"><img alt="" src="${src}"></div>`).join('')}</div>`:'';
+  const p=A.pack||{},pg=v=>Object.entries(p).filter(x=>x[1]===v&&PACKS[+x[0]]).map(x=>PACKS[+x[0]]);
+  const pgrid=(t,l)=>l.length?`<div class="lbl" style="margin-top:14px">${t} · ${l.length}</div><div class="sgrid">${l.map(k=>`<div class="sth"><img alt="" src="${k.i[0]}"></div>`).join('')}</div><div class="meta">${l.map(k=>esc(k.n)).join(' · ')}</div>`:'';
+  const ph=grid('Photos she starred',g('s'))+grid('Photos she said yes to',g('y'))+grid('Photos she said no to',g('n'));
+  const pk=pgrid('Packaging she starred',pg('s'))+pgrid('Packaging she hearted',pg('y'));
+  return ph||pk?`<div class="lens"><h3>Her picks</h3><div class="d">The photos and packaging she chose</div>${ph}${pk}</div>`:''}
 function findingsHTML(){
   const L=score();
   const lens=Object.keys(LENS).map(k=>{const t=top(L[k]);const mx=t.length?t[0][1]:1;
     return `<div class="lens"><h3>${LENS[k][0]}</h3><div class="d">${LENS[k][1]}</div>${t.length?t.map(([a,v])=>`<div class="br"><span>${ARCH[a]}</span><em><i style="width:${Math.max(8,v/mx*100)}%"></i></em><span class="meta">${v.toFixed(1)}</span></div>`).join(''):'<div class="meta">Not enough answers yet.</div>'}</div>`}).join('');
   const g=gaps(),r=reads();
   return `<div class="card"><div class="label"><span>Key findings</span><span>thic · Phase One</span><b>Her answers point to</b></div>
-  ${lens}${shadeRead(L)}${tacticsRead(L)}${voiceRead()}${r.map(x=>`<div class="read"><b>${x[0]}</b>${esc(x[1])}<div class="src">${esc(x[2])}</div></div>`).join('')}
+  ${lens}${picsRead()}${shadeRead(L)}${tacticsRead(L)}${voiceRead()}${r.map(x=>`<div class="read"><b>${x[0]}</b>${esc(x[1])}<div class="src">${esc(x[2])}</div></div>`).join('')}
   <div class="lens"><h3>Gaps to close</h3><div class="d">Every “not tracked” or skipped answer becomes a line on your plan.</div>${g.length?`<ul class="gaps">${g.slice(0,14).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${g.length>14?`<div class="meta">and ${g.length-14} more</div>`:''}`:'<div class="meta">None. Nicely done.</div>'}</div>
-  <div class="lens"><h3>Your season</h3><div class="d">Fills the scrolling bar on your dashboard</div><b>${esc(A.theme||'Not picked yet')}</b></div>
+  <div class="lens"><h3>Her season</h3><div class="d">Fills the scrolling bar on her dashboard</div><b>${esc(A.theme||'Not picked yet')}</b></div>
   <button class="btn mono" id="copy">Copy all answers</button></div>`}
 
 /* ---------- moving through ---------- */
