@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/* Dec 9: sign-in inside each tab: every call to the Google script carries the session; names come from the account */
+(function(){var F=window.fetch;function A(){try{var a=JSON.parse(localStorage.getItem('thic-auth')||'null');if(a&&a.exp>Date.now())return a}catch(e){}return null}
+  window.fetch=function(u,o){var s=String(u&&u.url||u),a=A();
+    if(a&&s.indexOf('script.google.com/macros')>-1){
+      if(o&&typeof o.body==='string'&&o.body.charAt(0)==='{'){try{var b=JSON.parse(o.body);if(!b.tok){b.tok=a.tok;o=Object.assign({},o,{body:JSON.stringify(b)})}}catch(e){}}
+      else if(s.indexOf('tok=')<0)u=s+(s.indexOf('?')>-1?'&':'?')+'tok='+encodeURIComponent(a.tok);}
+    var r=F.call(window,u,o);
+    if(s.indexOf('script.google.com/macros')>-1)r.then(function(res){res.clone().json().then(function(j){if(j&&j.auth){try{parent.thicSignedOut&&parent.thicSignedOut()}catch(e){}}}).catch(function(){})}).catch(function(){});
+    return r};
+  var a=A();if(a){try{localStorage.setItem('thic-me',a.user.person)}catch(e){}}
+  var st=document.createElement('style');st.textContent='#meWrap{display:none!important}';(document.head||document.documentElement).appendChild(st);
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>thic Progress</title>
+<style>
+  :root{--red:#FF4D1A;--ink:#111111;--muted:#6B6B66;--line:#E6E6E2;--soft:#F4F4F2;--bg:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.4}
+  body::before{content:"";display:block;height:6px;background:linear-gradient(90deg,#FF4D1A,#D9F03C,#8E2BD0)}
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+  .wrap{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+  h1{margin:0 0 4px;font-size:28px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:.45em}
+  h1 .mark{width:1.05em;height:1.05em;border-radius:4px;background:linear-gradient(135deg,#FF4D1A,#8E2BD0)}
+  .sub{color:var(--muted);font-size:12px;margin-bottom:22px}
+  .wait{border:2px solid var(--red);border-radius:12px;padding:16px 18px;margin-bottom:22px;background:#FFF3EE;animation:pulse 1.6s ease-in-out infinite}
+  .wait h2{margin:0 0 8px;font-size:13px;color:var(--red);display:flex;align-items:center;gap:8px}
+  .wait h2 i{width:10px;height:10px;border-radius:50%;background:var(--red);animation:blink 1s steps(1,end) infinite}
+  .wait a,.wait div.w{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #F7C9B8;color:var(--ink);text-decoration:none;font-weight:600}
+  .wait a:first-of-type,.wait div.w:first-of-type{border-top:0}
+  .wait small{font-weight:400;color:var(--muted);white-space:nowrap}
+  .calm{border:1.5px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:22px;color:var(--muted)}
+  .calm b{color:var(--ink)}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,77,26,.18)}}
+  @keyframes blink{50%{opacity:.2}}
+  .bar{border:1.5px solid var(--ink);border-radius:12px;padding:16px 18px;margin-bottom:22px}
+  .bar .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+  .bar b.big{font-size:40px;font-weight:800;line-height:1}
+  .track{height:14px;border-radius:999px;background:var(--soft);overflow:hidden}
+  .track i{display:block;height:100%;background:linear-gradient(90deg,#FF4D1A,#D9F03C,#8E2BD0);border-radius:999px;transition:width .6s}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+  .stats div{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:13px}
+  .stats b{display:block;font-size:15px;margin-top:2px}
+  .tl{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px}
+  .tl h3{margin:0 0 10px;font-size:12px;color:var(--muted)}
+  .mrow{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:10px;height:30px}
+  .mrow .lbl{font-size:12px;font-weight:700}
+  .lane{position:relative;height:16px;background:var(--soft);border-radius:4px}
+  .seg{position:absolute;top:0;bottom:0;border-radius:3px;min-width:4px;border:0;padding:0;cursor:pointer}
+  .seg.done{opacity:.35}.seg.her{outline:2px solid var(--red);outline-offset:1px}
+  .axis{display:grid;grid-template-columns:110px 1fr;gap:10px;margin-top:4px}
+  .ticks{position:relative;height:16px;font-size:10px;color:var(--muted)}
+  .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .today{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+  .hol{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(0,0,0,.08) 0 3px,transparent 3px 6px)}
+  .tip{margin-top:12px;font-size:13px;min-height:1.4em}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:11px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:8px;border-radius:2px;display:inline-block}
+  @media(max-width:640px){.stats{grid-template-columns:1fr}.mrow,.axis{grid-template-columns:76px 1fr}.mrow .lbl{font-size:11px}.bar b.big{font-size:32px}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.rules{margin-top:22px;border:1.5px solid var(--line,#E6E6E2);border-radius:10px;padding:14px 16px}.rules h3{margin:0 0 8px;font-size:11px;letter-spacing:.1em;color:#6B6B66}.rules ul{margin:0;padding-left:18px}.rules li{font-size:14px;line-height:1.5;margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><i class="mark" aria-hidden="true"></i>Progress</h1>
+  <div class="sub mono">thic · Phase One · reads the Strategy board</div>
+  <div id="wait"></div>
+  <div class="bar">
+    <div class="row"><span class="mono" style="font-size:12px">Phase One complete</span><b class="big" id="pct">0%</b></div>
+    <div class="track" role="progressbar" aria-label="Phase One progress" aria-valuemin="0" aria-valuemax="100" id="trk"><i id="fill" style="width:0"></i></div>
+    <div class="stats"><div class="mono">Next up<b id="nx">…</b></div><div class="mono">Next call<b id="nc">…</b></div><div class="mono">Finish<b id="fin">…</b></div></div>
+  </div>
+  <div class="tl">
+    <h3 class="mono">The staircase · tap a bar</h3>
+    <div id="lanes"></div>
+    <div class="axis"><span></span><div class="ticks" id="ticks"></div></div>
+    <div class="tip" id="tip">Tap a bar to see the step.</div>
+    <div class="legend"><span><i style="background:#111"></i>Data</span><span><i style="background:#8E2BD0"></i>Voice</span><span><i style="background:#FF4D1A"></i>Visual ID</span><span><i style="background:#B7CC1F"></i>Packaging</span><span><i style="outline:2px solid #FF4D1A;background:#fff"></i>Needs you</span><span><i style="background:repeating-linear-gradient(135deg,#ccc 0 3px,#fff 3px 6px)"></i>Holiday pause</span></div>
+  </div>
+  <div class="rules"><h3 class="mono">How the timeline works</h3><ul><li>Dates are targets. Each step starts when the one before it is done, so if we move faster, everything pulls earlier.</li><li>Approvals are due by the next Tuesday or Thursday call. Approve anytime on the dashboard; anything you want to talk through, we talk through on the call.</li><li>The calendar assumes you approve within a day of each call. Each revision you ask for adds 1 to 3 working days, and the calendar shifts automatically.</li><li>Holiday pause Dec 24 to Jan 1: no calls, nothing due from you.</li></ul></div>
+</div>
+<script>
+(function(){
+  var SYNC_URL='https://script.google.com/macros/s/AKfycbxxSk5ChY_2IOwKLvHsR5dAWggNEzihitlkmk6qtbLzAjQ3NU7S0I8xSpT4mXGAJygl9A/exec',SYNC_KEY='thick-phase-one';
+  var SEED=[{"id": "t01", "title": "Send the questionnaire", "tags": ["Data"], "status": "Done", "lead": "Jona", "corner": [], "notes": "Sent Monday Dec 7.", "link": "", "date": "2026-12-07", "start": "2026-12-07", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t02", "title": "Fill out the questionnaire", "tags": ["Data"], "status": "In progress", "lead": "Beeta", "corner": [], "notes": "About an hour, with breaks. It saves as you go, and you can talk instead of type. What Jona needs to start: the Shade questions, the photo swipes, the packaging picks and your story. Everything else can come in later.", "link": "https://www.pdfprojects.com/thic-questionnaire", "date": "2026-12-13", "start": "2026-12-13", "trigger": "Starts now. Everything after it waits on this.", "work": "", "buffer": "", "top1": ["Beeta"], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t03", "title": "Send uploads: P&L, price per jar, nutrition facts, logo files, jar photos", "tags": ["Data"], "status": "Up next", "lead": "Beeta", "corner": [], "notes": "Can trail the questionnaire. Nutrition facts are needed before the label content list.", "link": "", "date": "2026-12-15", "start": "2026-12-15", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t04", "title": "Dashboard walkthrough + Crucible intro", "tags": ["Data", "Shade", "Call"], "status": "In progress", "lead": "Jona", "corner": [], "notes": "On the Thursday Dec 10 call: the full plan step by step, then what Shade is and how it works. Doesn't need your answers.", "link": "", "date": "2026-12-10", "start": "2026-12-10", "trigger": "", "work": "", "buffer": "", "top1": ["Jona"], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t05", "title": "Read your answers and pull story notes", "tags": ["Data"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "", "link": "", "date": "2026-12-10", "start": "2026-12-10", "trigger": "Starts when the questionnaire is done.", "work": "2 to 3 hours", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t06", "title": "Your Shade: one-page Archetype Identity Codex", "tags": ["Data", "Shade"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Your five archetypes, one for each part of the psyche, plus the storytelling. Presented on the Tuesday Dec 15 call.", "link": "", "date": "2026-12-15", "start": "2026-12-15", "trigger": "Starts when the questionnaire is done.", "work": "Shade build", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t07", "title": "One-page brief", "tags": ["Data"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Who thic is for and the feeling it sells, one positioning line, voice in 3 words (and 3 it's never), visual direction from your picks, what changes on the label and what stays, what's not in Phase One. Presented Dec 15, approved within a day.", "link": "", "date": "2026-12-15", "start": "2026-12-11", "trigger": "Starts when the questionnaire is done.", "work": "3 to 4 hours", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t08", "title": "Voice and tone guide with your short story: first look", "tags": ["Voice"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Voice in 3 words, cognitive style (\"thic thinks like...\"), tone by situation, do and don't lines, and a short origin story of about 150 words in your voice. First look on the Thursday Dec 17 call.", "link": "", "date": "2026-12-17", "start": "2026-12-11", "trigger": "", "work": "4 to 6 hours", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t09", "title": "Final voice and tone guide", "tags": ["Voice"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Delivered on the Tuesday Dec 22 call, then you approve.", "link": "", "date": "2026-12-22", "start": "2026-12-22", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t10", "title": "First conversations: product names, taglines, about section", "tags": ["Voice", "Copy", "Call"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "On the Dec 22 call. The research and options to consider, with no pressure to change anything. Decide by the next call, or anytime over the break.", "link": "", "date": "2026-12-22", "start": "2026-12-22", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t11", "title": "Drafts: product names, taglines, about section", "tags": ["Voice", "Copy"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Lands Jan 5 if you decide over the break, otherwise Jan 7.", "link": "", "date": "2027-01-05", "start": "2027-01-04", "trigger": "Starts when you decide on the Dec 22 first conversations.", "work": "1 to 2 days", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t12", "title": "Brand mood board", "tags": ["Visual ID"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "One board, built from your photo swipes and packaging picks. Presented Dec 17, approved within a day.", "link": "", "date": "2026-12-17", "start": "2026-12-16", "trigger": "Starts when the brief is approved.", "work": "4 to 6 hours", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t13", "title": "Branding and identity: first draft", "tags": ["Visual ID"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Presented on the Tuesday Jan 5 call. Approve by Thursday Jan 7.", "link": "", "date": "2027-01-05", "start": "2026-12-18", "trigger": "Starts when the mood board is approved.", "work": "5 to 7 days", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t14", "title": "Brand Guidelines v1: logo, colors, type", "tags": ["Visual ID"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "", "link": "", "date": "2027-01-12", "start": "2027-01-08", "trigger": "Starts when the branding is approved.", "work": "1 to 2 days", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t15", "title": "Packaging mood board", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "A concept board: the motif and vibe your packaging should have, whatever the final package is. Inspiration, callouts and hierarchy, grounded in what we can source.", "link": "", "date": "2026-12-17", "start": "2026-12-16", "trigger": "", "work": "3 to 4 hours", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t16", "title": "Label content list", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Every element on the label and who owns it. Yours: flavor names, ingredients, allergens, nutrition facts, net weight, best-by, business name and address. Jona: layout, protein callout, brand elements.", "link": "", "date": "2027-01-05", "start": "2026-12-23", "trigger": "", "work": "2 hours", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t17", "title": "Final branding + first label: the style guide for all 19", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Presented on the Tuesday Jan 12 call. Approve by Thursday Jan 14.", "link": "", "date": "2027-01-12", "start": "2027-01-08", "trigger": "Hard trigger: starts only after the branding is approved.", "work": "3 to 5 days", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t18", "title": "All 19 labels", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Presented Thursday Jan 21. Approve by Tuesday Jan 26, checking every flavor's facts line by line.", "link": "", "date": "2027-01-21", "start": "2027-01-15", "trigger": "Starts when the first label is approved.", "work": "5 days", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t19", "title": "Production art and sourcing recommendation", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Print-ready files, plus a one-page recommendation for label stock that survives cold and condensation. You place the orders.", "link": "", "date": "2027-01-29", "start": "2027-01-27", "trigger": "", "work": "2 to 3 days", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t20", "title": "Final guidelines and file handoff: Phase One done", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Guidelines v1 plus the label system. All final files: vector, editable and print-ready.", "link": "", "date": "2027-02-02", "start": "2027-02-01", "trigger": "", "work": "1 day", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t21", "title": "Full Shade documents (delivered in parts)", "tags": ["Shade"], "status": "Concept", "lead": "Jona", "corner": [], "notes": "One to two weeks after Phase One. Some documents may come later, since packaging and production come first.", "link": "", "date": "2027-02-16", "start": "2027-02-09", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t22", "title": "Phase Two: sales window", "tags": ["Phase Two"], "status": "Concept", "lead": "Jona", "corner": [], "notes": "Starts Tue Feb 9 after a 4 working day break, about 30 days. Built out during the break (Feb 3 to 8). Sales strategy outline, sell sheet, outreach to 30 accounts, help finding the first reps.", "link": "", "date": "2027-03-11", "start": "2027-02-09", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t23", "title": "Copy extras: product descriptions, press kit, AI voice prompt", "tags": ["Phase Two", "Copy"], "status": "Concept", "lead": "Jona", "corner": [], "notes": "Comes in Phase Two.", "link": "", "date": "", "start": "", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}];
+  var MODS=[['Data','#111111'],['Voice','#8E2BD0'],['Visual ID','#FF4D1A'],['Packaging','#B7CC1F']];
+  var S='2026-12-07',E='2027-02-05',PAUSE=['2026-12-24','2027-01-01'],CALL_DAYS=[2,4],CALL_TIME='2:00 PM';
+  function $(i){return document.getElementById(i)}
+  function pd(s){var a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])}
+  function pad(n){return (n<10?'0':'')+n}
+  function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function nice(s){return s?pd(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):''}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  var span=(pd(E)-pd(S))/864e5;function x(s){return Math.max(0,Math.min(100,(pd(s)-pd(S))/864e5/span*100))}
+  function mod(p){for(var i=0;i<MODS.length;i++)if((p.tags||[]).indexOf(MODS[i][0])>=0)return MODS[i];return null}
+  function approvedByHer(p){return (p.approvals||[]).some(function(a){return (a.by||a.who||a)==='Beeta'&&(a.round||0)===(p.round||0)})}
+  function waiting(p){if(p.x||p.status==='Done'||p.status==='Concept')return false;
+    if(p.lead==='Beeta'&&(p.status==='In progress'||p.status==='Review'))return true;
+    return p.status==='Review'&&(p.approvers||[]).indexOf('Beeta')>=0&&!approvedByHer(p)}
+  function draw(plays){
+    plays=(plays||[]).filter(function(p){return p&&!p.x});
+    var today=ymd(new Date());
+    var w=plays.filter(waiting).sort(function(a,b){return (a.date||'9').localeCompare(b.date||'9')});
+    var wb=$('wait');
+    if(w.length){wb.className='wait';wb.innerHTML='<h2 class="mono"><i></i>Waiting on you</h2>'+w.map(function(p){var late=p.date&&p.date<today;
+      return (p.link?'<a href="'+esc(p.link)+'" target="_blank" rel="noopener">':'<div class="w">')+'<span>'+esc(p.title)+'</span><small>'+(late?'Was due ':'Due ')+esc(nice(p.date))+'</small>'+(p.link?'</a>':'</div>')}).join('')}
+    else{wb.className='calm';wb.innerHTML='<b>Nothing is waiting on you.</b> Jona is working. You’ll see it here the moment something needs you.'}
+    var one=plays.filter(function(p){return mod(p)});
+    var done=one.filter(function(p){return p.status==='Done'}).length,pct=one.length?Math.round(done/one.length*100):0;
+    $('pct').textContent=pct+'%';$('fill').style.width=pct+'%';$('trk').setAttribute('aria-valuenow',pct);
+    var nx=one.filter(function(p){return p.status!=='Done'}).sort(function(a,b){return (a.date||'9').localeCompare(b.date||'9')})[0];
+    $('nx').textContent=nx?nx.title:'All done';
+    var d=new Date();for(var k=0;k<60;k++){var dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()+k),s=ymd(dd);if(CALL_DAYS.indexOf(dd.getDay())>=0&&!(s>=PAUSE[0]&&s<=PAUSE[1])&&(k>0||d.getHours()<15)){$('nc').textContent=nice(s)+', '+CALL_TIME;break}}
+    var end=one.reduce(function(m,p){return p.date&&p.date>m?p.date:m},'');$('fin').textContent=end?nice(end):'';
+    var L='';MODS.forEach(function(m){L+='<div class="mrow"><span class="lbl">'+m[0]+'</span><div class="lane">'+
+      '<i class="hol" style="left:'+x(PAUSE[0])+'%;width:'+(x(PAUSE[1])-x(PAUSE[0])+100/span)+'%"></i>'+
+      (today>=S&&today<=E?'<i class="today" style="left:'+x(today)+'%"></i>':'')+
+      one.filter(function(p){return mod(p)[0]===m[0]&&p.date}).map(function(p){var a=x(p.start||p.date),b=x(p.date)+100/span;
+        return '<button type="button" class="seg'+(p.status==='Done'?' done':'')+(waiting(p)||(p.approvers||[]).indexOf('Beeta')>=0&&p.need===1&&p.status!=='Done'?' her':'')+'" style="left:'+a+'%;width:'+Math.max(.6,b-a)+'%;background:'+m[1]+'" data-id="'+esc(p.id)+'" aria-label="'+esc(p.title)+'"></button>'}).join('')+'</div></div>'});
+    $('lanes').innerHTML=L;
+    var T='';for(var t=pd(S);t<=pd(E);t=new Date(t.getFullYear(),t.getMonth(),t.getDate()+7)){T+='<span style="left:'+x(ymd(t))+'%">'+(t.getMonth()+1)+'/'+t.getDate()+'</span>'}$('ticks').innerHTML=T;
+    Array.prototype.forEach.call(document.querySelectorAll('.seg'),function(b){b.onclick=function(){var p=one.filter(function(q){return q.id===b.getAttribute('data-id')})[0];if(!p)return;
+      $('tip').innerHTML='<b>'+esc(p.title)+'</b> · '+esc(p.status)+' · '+(p.lead==='Beeta'?'Chef Beeta':esc(p.lead))+' · '+esc(nice(p.start||p.date))+(p.start&&p.start!==p.date?' to '+esc(nice(p.date)):'')+(p.notes?'<br><span style="color:var(--muted)">'+esc(p.notes)+'</span>':'')}});
+  }
+  var cache=null;try{cache=JSON.parse(localStorage.getItem('thic-plays-v2')||'null')}catch(e){}
+  draw(cache||SEED);
+  function pull(){fetch(SYNC_URL+'?key='+SYNC_KEY+'&action=board&name=plays&t='+Date.now()).then(function(r){return r.json()}).then(function(d){if(d&&d.ok&&d.data)draw(JSON.parse(d.data))}).catch(function(){})}
+  pull();document.addEventListener('visibilitychange',function(){if(!document.hidden)pull()});
+})();
+</script>
+<style>:root{--acc:#FF4D1A}</style>
+<!-- Dec 9: the questionnaire's look for every page inside the dashboard (loaded last so it wins).
+     Square corners, 1.5px black lines, white, no shadows or gradients, Inter for words, small monospace capitals
+     for labels and buttons, and this page's one accent color with black text on it. Round on purpose: profile photos,
+     avatars and status dots. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style id="qlook">
+  :root{--red:var(--acc)!important;--led:var(--acc)!important;--ink:#111;--line:#E6E6E2;--soft:#F4F4F2;--muted:#6B6B66}
+  html,body{font-family:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif}
+  body::before{display:none!important}
+  *,*::before,*::after{border-radius:0!important;box-shadow:none!important;text-shadow:none!important}
+  .pic,.pic img,.av,.dot,.bdot,.pindots i,.st i,.wait h2 i{border-radius:50%!important}
+  .pic,.av{border:1.5px solid #111!important}
+  h1{font-family:'Inter',system-ui,sans-serif!important;font-weight:800!important}
+  h1 .mark,h1>i:first-child{background:var(--acc)!important;background-image:none!important;-webkit-mask:none!important;mask:none!important;border:1.5px solid #111!important;box-sizing:border-box}
+  h2,h3{font-family:'Inter',system-ui,sans-serif}
+  /* buttons: square, black outline, monospace capitals; the main action fills with the accent */
+  .btn,a.btn,.pill,.chip,.seg button{font-family:ui-monospace,Menlo,monospace}
+  .card,.card *{font-family:'Inter',system-ui,sans-serif}
+  .card .tags,.card .tag,.card .meta,.card .date,.card .st,.card small{font-family:ui-monospace,Menlo,monospace}
+  .btn,.pill,.chip,.seg,.seg button,.tab,.tag,select,input,textarea{border-color:#111}
+  .btn{border:1.5px solid #111!important;text-transform:uppercase;letter-spacing:.12em;font-size:12px!important;font-weight:600}
+  .btn.red,.btn.primary,button.red{background:var(--acc)!important;color:#111!important;border-color:#111!important}
+  .pill,.chip{border:1.5px solid #111!important}
+  .pill.on,.chip.on,.pill[aria-pressed=true],.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--acc)!important;color:#111!important}
+  input,select,textarea{border-width:1.5px!important}
+  input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #111;outline-offset:2px}
+  /* cards and boxes: hard light line, darker on hover */
+  .card,.box,.msg,.sbb,.panel{border-width:1.5px!important}
+  /* dark "now" bars and timers go white like the questionnaire, accent for the live numbers */
+  .q-dark{background:#fff!important;color:#111!important;border:1.5px solid #111!important}
+  .q-dark *{color:#111!important}
+  .q-ink,.q-ink *{color:#111!important}
+  dialog{border:1.5px solid #111!important}
+  /* Strategy: plain white cards; status shows on the label, not a tint */
+  .card[data-st]{background:#fff!important}
+  .card[data-st="review"] .st{background:#111!important;color:#fff!important}
+  .card[data-st="done"] .st,.ok{background:#111!important;border-color:#111!important;color:#fff!important}
+  .card[data-st="progress"] .st i{background:#111!important}
+  .lyrabar{background:#fff!important;border-color:#111!important}
+  /* tag and option buttons: black outline, picked ones fill with the accent */
+  .chips button,.fbtn{border:1.5px solid #111!important;background:#fff;color:#111}
+  .chips button.on,.chips button[aria-pressed=true]{background:var(--acc)!important;color:#111!important}
+  /* folders */
+  label.drop,.drop{display:block!important;border:1.5px dashed #111!important;background:#fff}
+  label.drop:hover,.drop.on,.drop.over{background:#F4F4F2!important}
+  /* Progress: white boxes, one solid color for the bar, words in Inter */
+  .wait{background:#fff!important;border:1.5px solid #111!important;animation:none!important;box-shadow:inset 6px 0 0 var(--acc)!important}
+  .wait h2,.wait .k,.wait [class*=kick]{color:#111!important}
+  .track{background:#E6E6E2!important}.track>*{background:var(--acc)!important;background-image:none!important}
+  .stats div{background:#fff!important;border:1.5px solid #E6E6E2}
+  .stats b{font-family:'Inter',system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;font-weight:800}
+  .btn.red:hover,.btn.primary:hover{filter:brightness(.94)}
+  .tds button.go{color:#111!important;border-color:#111!important}
+  .tds .tk{display:inline-block;color:#111!important;background:#FF4D1A;padding:4px 8px}
+  .tdsok{color:#111!important}
+  /* Calendar categories in thic's colors only */
+  .t-event{background:#FF4D1A!important}.t-drop{background:#D9F03C!important;box-shadow:inset 0 0 0 1px #111!important}
+  .chip.event{background:#FF4D1A!important;color:#111!important}.chip.drop,.chip.email{background:#D9F03C!important;color:#111!important}
+  /* the square next to each page title carries that page's icon (white inside, black lines) */
+  h1 .mark,h1>i:first-child{position:relative;overflow:hidden;display:inline-block;flex:none;vertical-align:middle}
+  .day .chip.play,.day [class*=play]{background:#fff!important}
+  h1 .qi{position:absolute;inset:14%;display:block}
+  h1 .qi i{position:absolute;inset:0;width:auto!important;height:auto!important;display:block!important;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+  h1 .qi .f{background:#fff}h1 .qi .l{background:#111}
+  /* Calendar: items on a day read as words, not buttons */
+  .day .chip{font-family:'Inter',system-ui,sans-serif!important;font-weight:600;letter-spacing:0;text-transform:none}
+  /* Agenda: the meeting clock is a white box with black numbers (accent numbers don't read on white) */
+  .clock{background:#fff!important;color:#111!important;border:1.5px solid #111!important}
+  .clock *{color:#111!important;text-shadow:none!important}
+  .clock .led,.clock [class*=led]{color:#111!important}
+  .clock .btn,.clock button{color:#111!important}
+  .top .ctl{min-width:0;max-width:100%}.top .ctl>*{max-width:100%}
+  .top .ctl select,.top .ctl .pick,.top .ctl [class*=sel]{max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .sg .twin{background:#F4F4F2!important}
+  dialog::backdrop{background:rgba(17,17,17,.35)!important}
+/* Collaborators cards: black lines like the rest */
+#grid>.card,#jfoot .card{border:1.5px solid #111!important;border-radius:0!important}
+</style>
+<script>
+(function(){var I=window.QICON;if(!I)return;function put(){var m=document.querySelector('h1 .mark')||document.querySelector('h1>i:first-child');if(!m||m.querySelector('.qi'))return;var w=document.createElement('span');w.className='qi';w.setAttribute('aria-hidden','true');
+  if(I.fill){var f=document.createElement('i');f.className='f';f.style.webkitMaskImage=f.style.maskImage='url("'+I.fill+'")';w.appendChild(f)}var l=document.createElement('i');l.className='l';l.style.webkitMaskImage=l.style.maskImage='url("'+I.line+'")';w.appendChild(l);m.appendChild(w)}
+  if(document.readyState!=='loading')put();else document.addEventListener('DOMContentLoaded',put);setTimeout(put,800)})();
+/* anything filled with the accent gets black text (the questionnaire never puts white on its colors),
+   and big black panels become white boxes with a black line */
+(function(){var acc=null,t=null;
+  function rgb(c){var d=document.createElement('i');d.style.color=c;document.body.appendChild(d);var v=getComputedStyle(d).color;d.remove();return v}
+  function fix(){if(!document.body)return;if(!acc)acc=rgb(getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#FF4D1A');
+    var all=document.body.getElementsByTagName('*');for(var i=0;i<all.length;i++){var e=all[i];if(e.closest&&e.closest('.cz-sheet'))continue;var cs=getComputedStyle(e),bg=cs.backgroundColor;
+      if(bg===acc||bg==='rgb(255, 77, 26)'||bg==='rgb(217, 240, 60)'||bg==='rgb(142, 43, 208)'){if(cs.color==='rgb(255, 255, 255)'&&!e.classList.contains('q-ink'))e.classList.add('q-ink')}
+      else if((bg==='rgb(17, 17, 17)'||bg==='rgb(0, 0, 0)'||bg==='rgb(10, 10, 10)'||bg==='rgb(13, 13, 13)')&&e.offsetWidth>320&&e.offsetHeight>60&&!e.classList.contains('q-dark'))e.classList.add('q-dark')}}
+  function soon(){clearTimeout(t);t=setTimeout(fix,60)}
+  if(document.readyState!=='loading')soon();else document.addEventListener('DOMContentLoaded',soon);
+  try{new MutationObserver(soon).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','aria-pressed','aria-selected','style']})}catch(e){}})();
+</script>
+<script>/* Lyra's lyre: a small harp drawn in the same thick line style as the icons, placed before her name wherever it shows */
+(function(){var SVG="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'><path d='M6 3.5c-2 3-2.2 6.4-.6 9.3 1 1.9 1.1 3.9.3 5.7' stroke-width='2.2'/><path d='M18 3.5c2 3 2.2 6.4.6 9.3-1 1.9-1.1 3.9-.3 5.7' stroke-width='2.2'/><path d='M4.6 6.5h14.8' stroke-width='2.2'/><path d='M5.7 18.5c1.8 1.8 3.9 2.5 6.3 2.5s4.5-.7 6.3-2.5' stroke-width='2.2'/><path d='M9.2 6.5v13.6M12 6.5v14.4M14.8 6.5v13.6' stroke-width='1.1'/><circle cx='3.4' cy='3' r='1.1' fill='black' stroke='none'/><circle cx='20.6' cy='3' r='1.1' fill='black' stroke='none'/><path d='M3.4 3Q4.9 2.3 6 3.5M20.6 3Q19.1 2.3 18 3.5' stroke-width='2.2'/></svg>";
+  var URL_='url("data:image/svg+xml,'+encodeURIComponent(SVG).replace(/'/g,'%27')+'")';
+  var st=document.createElement('style');st.textContent=".lyra-n{color:inherit!important;white-space:nowrap}.lyra-ic{display:inline-block;width:1.3em;height:1.3em;margin:0 .25em -.24em 0;background:currentColor;-webkit-mask:"+URL_+" center/contain no-repeat;mask:"+URL_+" center/contain no-repeat}";document.head.appendChild(st);
+  var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,OPTION:1,TITLE:1};
+  function mark(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode;if(!p||SKIP[p.nodeName]||p.isContentEditable)return 2;if(p.className==='lyra-n'||(p.closest&&p.closest('.lyra-n')))return 2;return /\bLyra\b/.test(n.nodeValue)?1:2}}),list=[],n;
+    while((n=w.nextNode()))list.push(n);
+    list.forEach(function(t){var parts=t.nodeValue.split(/\b(Lyra)\b/);if(parts.length<2)return;var f=document.createDocumentFragment();
+      parts.forEach(function(x){if(x==='Lyra'){var s=document.createElement('span');s.className='lyra-n';var i=document.createElement('i');i.className='lyra-ic';i.setAttribute('aria-hidden','true');s.appendChild(i);s.appendChild(document.createTextNode('Lyra'));f.appendChild(s)}else if(x)f.appendChild(document.createTextNode(x))});t.parentNode.replaceChild(f,t)})}
+  var q=null;function soon(){clearTimeout(q);q=setTimeout(function(){mark(document.body)},80)}
+  if(document.readyState!=='loading')soon();else document.addEventListener('DOMContentLoaded',soon);
+  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(ms[i].addedNodes.length||ms[i].type==='characterData'){soon();return}}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true})}catch(e){}})();
+</script>
+</body>
+</html>
