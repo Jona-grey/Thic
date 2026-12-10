@@ -1213,14 +1213,15 @@ function go(){
   view=cur;render();window.scrollTo(0,0);
 }
 function bindFind(){const c=$('copy');if(c)c.onclick=()=>{navigator.clipboard.writeText(JSON.stringify({answers:A,findings:score(),gaps:gaps()},null,1)).then(()=>toast('Copied.'),()=>toast('Copy did not work here.'))}}
-function send(quiet,done){if(DEMO)return;
+function realN(){return Object.keys(A).filter(k=>!/_ord$/.test(k)&&A[k]!==''&&A[k]!=null&&!(Array.isArray(A[k])&&!A[k].length)).length}
+function send(quiet,done){if(DEMO)return;if(ADMIN||!realN())return;
   const body=JSON.stringify({key:SYNC_KEY,action:'answers',done:!!done,section:'thic questionnaire',answers:{answers:A,findings:score(),gaps:gaps()}});
   if(!live()){if(!quiet)toast('Saved here. Sending works once the dashboard is connected.');return}
   fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).then(()=>{if(!quiet)toast('Sent to Jona. Thank you!')}).catch(()=>toast('Saved here. Try sending again in a minute.'));
 }
 $('next').onclick=go;
 /* if she closes the tab or switches apps mid-section, send what she has */
-let lastHideSend=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden'||DEMO||!live()||!Object.keys(A).length||Date.now()-lastHideSend<20000)return;lastHideSend=Date.now();try{fetch(SYNC_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SYNC_KEY,action:'answers',done:false,section:'thic questionnaire',answers:{answers:A,findings:score(),gaps:gaps()}})}).catch(()=>send(true))}catch(e){send(true)}});
+let lastHideSend=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden'||DEMO||ADMIN||!live()||!realN()||Date.now()-lastHideSend<20000)return;lastHideSend=Date.now();try{fetch(SYNC_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SYNC_KEY,action:'answers',done:false,section:'thic questionnaire',answers:{answers:A,findings:score(),gaps:gaps()}})}).catch(()=>send(true))}catch(e){send(true)}});
 $('skip').onclick=()=>{toast('Skipped. You can come back to it.');go()};
 $('back').onclick=()=>{if(rec)rec.stop();if(view==='break')stopTimer();if(view==='break')view=cur-1;else if(view==='jres')view=ADMIN?'admin':Math.min(cur,SEQ.length-1);else if(view==='find')view='thanks';else if(view==='thanks')view=SEQ.length-1;else if(typeof view==='number'&&view>0)view=view-1;render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'&&!e.target.closest('button')&&e.target.tagName!=='SELECT')go()});
