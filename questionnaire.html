@@ -706,7 +706,20 @@ const TIPS={"outsourced": "Add something you hand off", "moveMore": "Add somethi
 new MutationObserver(()=>{const q=curQ();if(!q)return;document.querySelectorAll('#stage #plus,#stage #add,#stage #addl').forEach(b=>{if(b.dataset.tip)return;b.dataset.tip=TIPS[q.id]||'Add your own';b.classList.add('tipd')})}).observe(document.getElementById('stage'),{childList:true,subtree:true});
 /* views: 'welcome' | 'resume' | 'break' | 'find' | number (index into SEQ) */
 $('steps').removeAttribute('aria-hidden');$('steps').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b||view==='welcome')return;const k=+b.dataset.sec,i=SEQ.findIndex(x=>x.k==='intro'&&x.s===k);if(i<0)return;if(rec)rec.stop();if(view==='break')stopTimer();view=i;render();window.scrollTo(0,0)});
-let view=ADMIN?'admin':(cur?'resume':'welcome');let fixing=false;try{fixing=localStorage.getItem(FK())==='1'}catch(e){}
+let view=ADMIN?'admin':(cur?'resume':'welcome');
+/* Dec 10: one-tap restore. A link ending in #thicr=... carries her saved answers (packed) from Jona's text; nothing is read from the server. */
+;(function(){var h='',w=window;try{if(parent&&parent!==window&&parent.location.hash){h=parent.location.hash;w=parent}}catch(e){}if(!h)h=location.hash;
+  var m=/[#&]thicr=([A-Za-z0-9_-]+)/.exec(h||'');if(!m||ADMIN||DEMO||typeof DecompressionStream==='undefined')return;
+  var b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+  var bin;try{bin=Uint8Array.from(atob(b),function(c){return c.charCodeAt(0)})}catch(e){return}
+  new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text().then(function(t){var R=JSON.parse(t);
+    Object.keys(R).forEach(function(k){var v=A[k];if(v==null||v===''||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length))A[k]=R[k]});
+    var L=-1;Q.forEach(function(q,i){if(answered(q))L=i});var j=-1;for(var i=L+1;i<Q.length;i++){if(!answered(Q[i])){j=i;break}}
+    if(j>=0){var si=SEQ.findIndex(function(x){return x.k==='q'&&x.i===j});if(si>cur)cur=si;var lb=[];for(var s=0;s<Q[j].s;s++)lb.push(s);lastBreak=lb}
+    store();try{w.history.replaceState(null,'',w.location.pathname+w.location.search)}catch(e){}
+    if(view!=='admin'){view='resume';render();window.scrollTo(0,0)}
+    toast(j>=0?'Your answers are back. Picking up at question '+(j+1)+'.':'Your answers are back.');
+  }).catch(function(){});})();let fixing=false;try{fixing=localStorage.getItem(FK())==='1'}catch(e){}
 document.addEventListener('click',e=>{if(e.target.closest('#tosum')){view='find';render();window.scrollTo(0,0)}});
 const setFix=v=>{fixing=v;try{localStorage.setItem(FK(),v?'1':'0')}catch(e){}};
 const nextOpen=()=>{const it=item(),from=it&&it.k==='q'?it.i:-1;for(let k=1;k<=Q.length;k++){const j=(from+k)%Q.length;if(j!==from&&!answered(Q[j]))return j}return -1};
