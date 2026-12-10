@@ -7,7 +7,7 @@
     var r=F.call(window,u,o);
     if(s.indexOf('script.google.com/macros')>-1)r.then(function(res){res.clone().json().then(function(j){if(j&&j.auth){try{parent.thicSignedOut&&parent.thicSignedOut()}catch(e){}}}).catch(function(){})}).catch(function(){});
     return r};
-  var a=A();if(a){try{localStorage.setItem('thic-me',a.user.person)}catch(e){}}
+  var a=A();if(a){try{var va=JSON.parse(localStorage.getItem('thic-viewas')||'null');localStorage.setItem('thic-me',(va&&a.user.role==='admin'&&va.person)||a.user.person)}catch(e){}}
   var st=document.createElement('style');st.textContent='#meWrap{display:none!important}';(document.head||document.documentElement).appendChild(st);
 })();
 </script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>thic Documents</title>
