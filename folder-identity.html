@@ -62,7 +62,7 @@ Promise.all([get('files'),get('plays')]).then(function(r){var urls=r[0]||{},play
   ITEMS.forEach(function(it){var p=it.play&&plays.filter(function(x){return x.id===it.play&&!x.x})[0];if(p&&p.date){var d=p.date.split('-');it.when='Due '+new Date(+d[0],d[1]-1,+d[2]).toLocaleDateString('en-US',{month:'short',day:'numeric'})}});
   draw(urls)})
 })();
-</script><style>:root{--acc:#FF4D1A}</style>
+</script><style>:root{--acc:#FF4D1A;--acc-ink:#111}</style>
 <!-- Dec 9: the questionnaire's look for every page inside the dashboard (loaded last so it wins).
      Square corners, 1.5px black lines, white, no shadows or gradients, Inter for words, small monospace capitals
      for labels and buttons, and this page's one accent color with black text on it. Round on purpose: profile photos,
@@ -85,9 +85,9 @@ Promise.all([get('files'),get('plays')]).then(function(r){var urls=r[0]||{},play
   .card .tags,.card .tag,.card .meta,.card .date,.card .st,.card small{font-family:ui-monospace,Menlo,monospace}
   .btn,.pill,.chip,.seg,.seg button,.tab,.tag,select,input,textarea{border-color:#111}
   .btn{border:1.5px solid #111!important;text-transform:uppercase;letter-spacing:.12em;font-size:12px!important;font-weight:600}
-  .btn.red,.btn.primary,button.red{background:var(--acc)!important;color:#111!important;border-color:#111!important}
+  .btn.red,.btn.primary,button.red{background:var(--acc)!important;color:var(--acc-ink,#111)!important;border-color:#111!important}
   .pill,.chip{border:1.5px solid #111!important}
-  .pill.on,.chip.on,.pill[aria-pressed=true],.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--acc)!important;color:#111!important}
+  .pill.on,.chip.on,.pill[aria-pressed=true],.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--acc)!important;color:var(--acc-ink,#111)!important}
   input,select,textarea{border-width:1.5px!important}
   input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #111;outline-offset:2px}
   /* cards and boxes: hard light line, darker on hover */
@@ -95,7 +95,8 @@ Promise.all([get('files'),get('plays')]).then(function(r){var urls=r[0]||{},play
   /* dark "now" bars and timers go white like the questionnaire, accent for the live numbers */
   .q-dark{background:#fff!important;color:#111!important;border:1.5px solid #111!important}
   .q-dark *{color:#111!important}
-  .q-ink,.q-ink *{color:#111!important}
+  .q-inkw,.q-inkw *{color:#fff!important}
+.q-ink,.q-ink *{color:var(--acc-ink,#111)!important}
   dialog{border:1.5px solid #111!important}
   /* Strategy: plain white cards; status shows on the label, not a tint */
   .card[data-st]{background:#fff!important}
@@ -105,7 +106,7 @@ Promise.all([get('files'),get('plays')]).then(function(r){var urls=r[0]||{},play
   .lyrabar{background:#fff!important;border-color:#111!important}
   /* tag and option buttons: black outline, picked ones fill with the accent */
   .chips button,.fbtn{border:1.5px solid #111!important;background:#fff;color:#111}
-  .chips button.on,.chips button[aria-pressed=true]{background:var(--acc)!important;color:#111!important}
+  .chips button.on,.chips button[aria-pressed=true]{background:var(--acc)!important;color:var(--acc-ink,#111)!important}
   /* folders */
   label.drop,.drop{display:block!important;border:1.5px dashed #111!important;background:#fff}
   label.drop:hover,.drop.on,.drop.over{background:#F4F4F2!important}
@@ -152,7 +153,7 @@ Promise.all([get('files'),get('plays')]).then(function(r){var urls=r[0]||{},play
   function rgb(c){var d=document.createElement('i');d.style.color=c;document.body.appendChild(d);var v=getComputedStyle(d).color;d.remove();return v}
   function fix(){if(!document.body)return;if(!acc)acc=rgb(getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#FF4D1A');
     var all=document.body.getElementsByTagName('*');for(var i=0;i<all.length;i++){var e=all[i];if(e.closest&&e.closest('.cz-sheet'))continue;var cs=getComputedStyle(e),bg=cs.backgroundColor;
-      if(bg===acc||bg==='rgb(255, 77, 26)'||bg==='rgb(217, 240, 60)'||bg==='rgb(142, 43, 208)'){if(cs.color==='rgb(255, 255, 255)'&&!e.classList.contains('q-ink'))e.classList.add('q-ink')}
+      if(bg===acc||bg==='rgb(255, 77, 26)'||bg==='rgb(217, 240, 60)'||bg==='rgb(142, 43, 208)'){if(bg==='rgb(142, 43, 208)'){if(!e.classList.contains('q-ink'))e.classList.add('q-inkw')}else if(cs.color==='rgb(255, 255, 255)'&&!e.classList.contains('q-ink'))e.classList.add('q-ink')}
       else if((bg==='rgb(17, 17, 17)'||bg==='rgb(0, 0, 0)'||bg==='rgb(10, 10, 10)'||bg==='rgb(13, 13, 13)')&&e.offsetWidth>320&&e.offsetHeight>60&&!e.classList.contains('q-dark'))e.classList.add('q-dark')}}
   function soon(){clearTimeout(t);t=setTimeout(fix,60)}
   if(document.readyState!=='loading')soon();else document.addEventListener('DOMContentLoaded',soon);

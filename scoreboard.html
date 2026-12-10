@@ -288,8 +288,8 @@ setTimeout(function(){KEEP.scroll()},400);
 function go(){T.forEach(function(t){Array.prototype.forEach.call(document.querySelectorAll(t[0]),function(b){if(b.getAttribute('data-tip')===t[1])return;b.setAttribute('data-tip',t[1]);b.classList.add('tipd');if(getComputedStyle(b).position==='static')b.style.position='relative';if(t[2])b.classList.add('tipl')})})}
 go();var q=null;new MutationObserver(function(){clearTimeout(q);q=setTimeout(go,120)}).observe(document.body,{childList:true,subtree:true})})();
 </script>
-<style>:root{--acc:#FF4D1A}</style>
-<script>window.QICON={"line": "https://cdn.jsdelivr.net/gh/Jona-grey/Thic@main/scoreboard.png", "fill": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEsAAACgCAYAAABEzZGrAAABqElEQVR42u3XQY7EIAwEwLH//2f2vtKuwgRCwMU5kehS2zOJz/rTOp6NlReNl+O86v6xGc7SPHEI0iO54jCkqfniUKQpOaMA1LC8UQRpSOYsBnXr3lEM6lb+LAzVnSULQ3VnyuJQXdkS1PWMCWrczqoG1Wb9zyoHllp1PXuCeuZzp1y7Uqs0a0q7Uqs0a0q7Uqs0C9bqUUwjqFmwVo9iGkHNggULFixYCGDBggULFiwEsGDBggULFgJYsGDBggULASxYsGDBgoUAFixYsGDBQgALFixYsGAhgAULFixYsBDAggULFixYCGDBggULFiwEsGDBggULFgJYsGDBggULASxYsGDBgoUAFixYsGDBQgALFixYsGAhgAULFixYsBDAggVrM6zAoFmjT8D6ollG0RjCWrKvfmMZRc0a0ypYN5tlFP/x0KybO0u7/nDIqw86xvDTU5bsfaEq1JVmGcfOMQytsrO6S9HbmlYVSrM6C/PtPmrVoO4u71YFacQYRiWoETsrqkCNDttORZrZjHYa0hNj1E5BenLntN2RVi3otnOGN/yatV3u/ANNUC4rRCcDAAAAAABJRU5ErkJggg=="}</script>
+<style>:root{--acc:#FF4D1A;--acc-ink:#111}</style>
+<script>window.QICON={"line": "data:image/png;base64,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", "fill": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEsAAACgCAYAAABEzZGrAAABqElEQVR42u3XQY7EIAwEwLH//2f2vtKuwgRCwMU5kehS2zOJz/rTOp6NlReNl+O86v6xGc7SPHEI0iO54jCkqfniUKQpOaMA1LC8UQRpSOYsBnXr3lEM6lb+LAzVnSULQ3VnyuJQXdkS1PWMCWrczqoG1Wb9zyoHllp1PXuCeuZzp1y7Uqs0a0q7Uqs0a0q7Uqs0C9bqUUwjqFmwVo9iGkHNggULFixYCGDBggULFiwEsGDBggULFgJYsGDBggULASxYsGDBgoUAFixYsGDBQgALFixYsGAhgAULFixYsBDAggULFixYCGDBggULFiwEsGDBggULFgJYsGDBggULASxYsGDBgoUAFixYsGDBQgALFixYsGAhgAULFixYsBDAggVrM6zAoFmjT8D6ollG0RjCWrKvfmMZRc0a0ypYN5tlFP/x0KybO0u7/nDIqw86xvDTU5bsfaEq1JVmGcfOMQytsrO6S9HbmlYVSrM6C/PtPmrVoO4u71YFacQYRiWoETsrqkCNDttORZrZjHYa0hNj1E5BenLntN2RVi3otnOGN/yatV3u/ANNUC4rRCcDAAAAAABJRU5ErkJggg=="}</script>
 <!-- Dec 9: the questionnaire's look for every page inside the dashboard (loaded last so it wins).
      Square corners, 1.5px black lines, white, no shadows or gradients, Inter for words, small monospace capitals
      for labels and buttons, and this page's one accent color with black text on it. Round on purpose: profile photos,
@@ -312,9 +312,9 @@ go();var q=null;new MutationObserver(function(){clearTimeout(q);q=setTimeout(go,
   .card .tags,.card .tag,.card .meta,.card .date,.card .st,.card small{font-family:ui-monospace,Menlo,monospace}
   .btn,.pill,.chip,.seg,.seg button,.tab,.tag,select,input,textarea{border-color:#111}
   .btn{border:1.5px solid #111!important;text-transform:uppercase;letter-spacing:.12em;font-size:12px!important;font-weight:600}
-  .btn.red,.btn.primary,button.red{background:var(--acc)!important;color:#111!important;border-color:#111!important}
+  .btn.red,.btn.primary,button.red{background:var(--acc)!important;color:var(--acc-ink,#111)!important;border-color:#111!important}
   .pill,.chip{border:1.5px solid #111!important}
-  .pill.on,.chip.on,.pill[aria-pressed=true],.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--acc)!important;color:#111!important}
+  .pill.on,.chip.on,.pill[aria-pressed=true],.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--acc)!important;color:var(--acc-ink,#111)!important}
   input,select,textarea{border-width:1.5px!important}
   input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #111;outline-offset:2px}
   /* cards and boxes: hard light line, darker on hover */
@@ -322,7 +322,8 @@ go();var q=null;new MutationObserver(function(){clearTimeout(q);q=setTimeout(go,
   /* dark "now" bars and timers go white like the questionnaire, accent for the live numbers */
   .q-dark{background:#fff!important;color:#111!important;border:1.5px solid #111!important}
   .q-dark *{color:#111!important}
-  .q-ink,.q-ink *{color:#111!important}
+  .q-inkw,.q-inkw *{color:#fff!important}
+.q-ink,.q-ink *{color:var(--acc-ink,#111)!important}
   dialog{border:1.5px solid #111!important}
   /* Strategy: plain white cards; status shows on the label, not a tint */
   .card[data-st]{background:#fff!important}
@@ -332,7 +333,7 @@ go();var q=null;new MutationObserver(function(){clearTimeout(q);q=setTimeout(go,
   .lyrabar{background:#fff!important;border-color:#111!important}
   /* tag and option buttons: black outline, picked ones fill with the accent */
   .chips button,.fbtn{border:1.5px solid #111!important;background:#fff;color:#111}
-  .chips button.on,.chips button[aria-pressed=true]{background:var(--acc)!important;color:#111!important}
+  .chips button.on,.chips button[aria-pressed=true]{background:var(--acc)!important;color:var(--acc-ink,#111)!important}
   /* folders */
   label.drop,.drop{display:block!important;border:1.5px dashed #111!important;background:#fff}
   label.drop:hover,.drop.on,.drop.over{background:#F4F4F2!important}
@@ -379,7 +380,7 @@ go();var q=null;new MutationObserver(function(){clearTimeout(q);q=setTimeout(go,
   function rgb(c){var d=document.createElement('i');d.style.color=c;document.body.appendChild(d);var v=getComputedStyle(d).color;d.remove();return v}
   function fix(){if(!document.body)return;if(!acc)acc=rgb(getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#FF4D1A');
     var all=document.body.getElementsByTagName('*');for(var i=0;i<all.length;i++){var e=all[i];if(e.closest&&e.closest('.cz-sheet'))continue;var cs=getComputedStyle(e),bg=cs.backgroundColor;
-      if(bg===acc||bg==='rgb(255, 77, 26)'||bg==='rgb(217, 240, 60)'||bg==='rgb(142, 43, 208)'){if(cs.color==='rgb(255, 255, 255)'&&!e.classList.contains('q-ink'))e.classList.add('q-ink')}
+      if(bg===acc||bg==='rgb(255, 77, 26)'||bg==='rgb(217, 240, 60)'||bg==='rgb(142, 43, 208)'){if(bg==='rgb(142, 43, 208)'){if(!e.classList.contains('q-ink'))e.classList.add('q-inkw')}else if(cs.color==='rgb(255, 255, 255)'&&!e.classList.contains('q-ink'))e.classList.add('q-ink')}
       else if((bg==='rgb(17, 17, 17)'||bg==='rgb(0, 0, 0)'||bg==='rgb(10, 10, 10)'||bg==='rgb(13, 13, 13)')&&e.offsetWidth>320&&e.offsetHeight>60&&!e.classList.contains('q-dark'))e.classList.add('q-dark')}}
   function soon(){clearTimeout(t);t=setTimeout(fix,60)}
   if(document.readyState!=='loading')soon();else document.addEventListener('DOMContentLoaded',soon);

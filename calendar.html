@@ -113,7 +113,7 @@
   @media (hover:none){.tipd::after{display:none}}
 </style>
 </head>
-<body>
+<body><div id="qWait" style="position:fixed;inset:0;z-index:99;background:#fff;display:flex;align-items:center;justify-content:center;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;color:#6B6B66">Loading the week…</div><script>var _qn=0;function qReady(){if(++_qn>=2){var w=document.getElementById("qWait");if(w)w.remove()}}setTimeout(function(){_qn=1;qReady()},6000)</script>
 <div class="wrap">
   <div class="top">
     <div>
@@ -245,12 +245,12 @@ var KEEP=(function(){var K='thic-keep-calendar.html',st={},getters=[],t=null;
   }
   /* dated plays from Strategy show on the calendar too (read only here; edit them in Strategy) */
   var PLAYS=[];
-  function pullPlays(){syncGet('plays').then(function(d){if(!d.ok||!d.data)return;var x=JSON.parse(d.data);PLAYS=Array.isArray(x)?x:[];render()}).catch(function(){})}
+  function pullPlays(){syncGet('plays').then(function(d){if(!d.ok||!d.data)return;var x=JSON.parse(d.data);PLAYS=Array.isArray(x)?x:[];render()}).catch(function(){}).then(function(){qReady()})}
   function playsFor(ds){return PLAYS.filter(function(p){return p&&!p.x&&p.status!=='Done'&&p.date===ds})}
   function openPlay(){try{if(window.parent&&window.parent.suplayOpenSection){window.parent.suplayOpenSection('strategy');return}}catch(e){}}
   function pull(){
     pullPlays();
-    syncGet('calendar').then(function(d){if(!d.ok)return;if(d.data){var x=JSON.parse(d.data);db.items=x.items||[];db.series=x.series||{};try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}render()}else{syncSet('calendar',db)}}).catch(function(){});
+    syncGet('calendar').then(function(d){if(!d.ok)return;if(d.data){var x=JSON.parse(d.data);db.items=x.items||[];db.series=x.series||{};try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}render()}else{syncSet('calendar',db)}}).catch(function(){}).then(function(){qReady()});
   }
   document.addEventListener('visibilitychange',function(){if(!document.hidden)pull()});
 
@@ -491,8 +491,8 @@ window.THIC_DATES=(function(){
 function go(){T.forEach(function(t){Array.prototype.forEach.call(document.querySelectorAll(t[0]),function(b){if(b.getAttribute('data-tip')===t[1])return;b.setAttribute('data-tip',t[1]);b.classList.add('tipd');if(getComputedStyle(b).position==='static')b.style.position='relative';if(t[2])b.classList.add('tipl')})})}
 go();var q=null;new MutationObserver(function(){clearTimeout(q);q=setTimeout(go,120)}).observe(document.body,{childList:true,subtree:true})})();
 </script>
-<style>:root{--acc:#8E2BD0}</style>
-<script>window.QICON={"line": "https://cdn.jsdelivr.net/gh/Jona-grey/Thic@main/calendar.png", "fill": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJkAAACgCAYAAAAfKc7fAAABwElEQVR42u3awarCMBCG0cm8/zvHbSmt1pqRhJ6zu1BdhI8/orfF3Pru7xYsdzZtkQMMsa17NrngIV595omBTXk2GfCwyHrRs09ZsSnPxpIhMkQGIkNkiAxiim/8u2PUSMUbCEt0ZS8QF1+308RFdWwpMKo/k6fAqA4tBUZ1aCkwqkNLgVEdWgqM6tD8rET887dLK0bJmlkyykNLK4Z/9UFk8OnKTFcllgyRgcgQGSIDkSEyEBkiQ2QgMkSGyEBkiAxEhsgQGYgMkSEyEBkiA5EhMkQGIkNkiAxEhshAZIgMkYHIEBkiA5EhMhAZIkNkIDJEhshAZIgMRIbIEBmIDJEhMhAZIgORITJEBiJDZIgMRIbIQGSIDJGByBAZIgORITIQGSJDZCAyRIbIQGSIDESGyBAZiAyRITIQGSIDkSEyRAYiQ2SIDESGyEBkiAyRgcgQGSIDkSEyEBkiQ2QgMkSGyEBkiAxEhsgQGYgMkSEyqNQyIppzwJIhMji7KreRuTKxZKy5YvvIrBmWjPVW7Cgya8bQwM6WTGgMC+zddSk0asvb6I6IXzu6ulhi43ZDOeqNENjIeKwarexhwQnrjhdFXycrhfRTBQAAAABJRU5ErkJggg=="}</script>
+<style>:root{--acc:#8E2BD0;--acc-ink:#fff}</style>
+<script>window.QICON={"line": "data:image/png;base64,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", "fill": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJkAAACgCAYAAAAfKc7fAAABwElEQVR42u3awarCMBCG0cm8/zvHbSmt1pqRhJ6zu1BdhI8/orfF3Pru7xYsdzZtkQMMsa17NrngIV595omBTXk2GfCwyHrRs09ZsSnPxpIhMkQGIkNkiAxiim/8u2PUSMUbCEt0ZS8QF1+308RFdWwpMKo/k6fAqA4tBUZ1aCkwqkNLgVEdWgqM6tD8rET887dLK0bJmlkyykNLK4Z/9UFk8OnKTFcllgyRgcgQGSIDkSEyEBkiQ2QgMkSGyEBkiAxEhsgQGYgMkSEyEBkiA5EhMkQGIkNkiAxEhshAZIgMkYHIEBkiA5EhMhAZIkNkIDJEhshAZIgMRIbIEBmIDJEhMhAZIgORITJEBiJDZIgMRIbIQGSIDJGByBAZIgORITIQGSJDZCAyRIbIQGSIDESGyBAZiAyRITIQGSIDkSEyRAYiQ2SIDESGyEBkiAyRgcgQGSIDkSEyEBkiQ2QgMkSGyEBkiAxEhsgQGYgMkSEyqNQyIppzwJIhMji7KreRuTKxZKy5YvvIrBmWjPVW7Cgya8bQwM6WTGgMC+zddSk0asvb6I6IXzu6ulhi43ZDOeqNENjIeKwarexhwQnrjhdFXycrhfRTBQAAAABJRU5ErkJggg=="}</script>
 <!-- Dec 9: the questionnaire's look for every page inside the dashboard (loaded last so it wins).
      Square corners, 1.5px black lines, white, no shadows or gradients, Inter for words, small monospace capitals
      for labels and buttons, and this page's one accent color with black text on it. Round on purpose: profile photos,
@@ -515,9 +515,9 @@ go();var q=null;new MutationObserver(function(){clearTimeout(q);q=setTimeout(go,
   .card .tags,.card .tag,.card .meta,.card .date,.card .st,.card small{font-family:ui-monospace,Menlo,monospace}
   .btn,.pill,.chip,.seg,.seg button,.tab,.tag,select,input,textarea{border-color:#111}
   .btn{border:1.5px solid #111!important;text-transform:uppercase;letter-spacing:.12em;font-size:12px!important;font-weight:600}
-  .btn.red,.btn.primary,button.red{background:var(--acc)!important;color:#111!important;border-color:#111!important}
+  .btn.red,.btn.primary,button.red{background:var(--acc)!important;color:var(--acc-ink,#111)!important;border-color:#111!important}
   .pill,.chip{border:1.5px solid #111!important}
-  .pill.on,.chip.on,.pill[aria-pressed=true],.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--acc)!important;color:#111!important}
+  .pill.on,.chip.on,.pill[aria-pressed=true],.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--acc)!important;color:var(--acc-ink,#111)!important}
   input,select,textarea{border-width:1.5px!important}
   input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #111;outline-offset:2px}
   /* cards and boxes: hard light line, darker on hover */
@@ -525,7 +525,8 @@ go();var q=null;new MutationObserver(function(){clearTimeout(q);q=setTimeout(go,
   /* dark "now" bars and timers go white like the questionnaire, accent for the live numbers */
   .q-dark{background:#fff!important;color:#111!important;border:1.5px solid #111!important}
   .q-dark *{color:#111!important}
-  .q-ink,.q-ink *{color:#111!important}
+  .q-inkw,.q-inkw *{color:#fff!important}
+.q-ink,.q-ink *{color:var(--acc-ink,#111)!important}
   dialog{border:1.5px solid #111!important}
   /* Strategy: plain white cards; status shows on the label, not a tint */
   .card[data-st]{background:#fff!important}
@@ -535,7 +536,7 @@ go();var q=null;new MutationObserver(function(){clearTimeout(q);q=setTimeout(go,
   .lyrabar{background:#fff!important;border-color:#111!important}
   /* tag and option buttons: black outline, picked ones fill with the accent */
   .chips button,.fbtn{border:1.5px solid #111!important;background:#fff;color:#111}
-  .chips button.on,.chips button[aria-pressed=true]{background:var(--acc)!important;color:#111!important}
+  .chips button.on,.chips button[aria-pressed=true]{background:var(--acc)!important;color:var(--acc-ink,#111)!important}
   /* folders */
   label.drop,.drop{display:block!important;border:1.5px dashed #111!important;background:#fff}
   label.drop:hover,.drop.on,.drop.over{background:#F4F4F2!important}
@@ -582,7 +583,7 @@ go();var q=null;new MutationObserver(function(){clearTimeout(q);q=setTimeout(go,
   function rgb(c){var d=document.createElement('i');d.style.color=c;document.body.appendChild(d);var v=getComputedStyle(d).color;d.remove();return v}
   function fix(){if(!document.body)return;if(!acc)acc=rgb(getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#FF4D1A');
     var all=document.body.getElementsByTagName('*');for(var i=0;i<all.length;i++){var e=all[i];if(e.closest&&e.closest('.cz-sheet'))continue;var cs=getComputedStyle(e),bg=cs.backgroundColor;
-      if(bg===acc||bg==='rgb(255, 77, 26)'||bg==='rgb(217, 240, 60)'||bg==='rgb(142, 43, 208)'){if(cs.color==='rgb(255, 255, 255)'&&!e.classList.contains('q-ink'))e.classList.add('q-ink')}
+      if(bg===acc||bg==='rgb(255, 77, 26)'||bg==='rgb(217, 240, 60)'||bg==='rgb(142, 43, 208)'){if(bg==='rgb(142, 43, 208)'){if(!e.classList.contains('q-ink'))e.classList.add('q-inkw')}else if(cs.color==='rgb(255, 255, 255)'&&!e.classList.contains('q-ink'))e.classList.add('q-ink')}
       else if((bg==='rgb(17, 17, 17)'||bg==='rgb(0, 0, 0)'||bg==='rgb(10, 10, 10)'||bg==='rgb(13, 13, 13)')&&e.offsetWidth>320&&e.offsetHeight>60&&!e.classList.contains('q-dark'))e.classList.add('q-dark')}}
   function soon(){clearTimeout(t);t=setTimeout(fix,60)}
   if(document.readyState!=='loading')soon();else document.addEventListener('DOMContentLoaded',soon);
