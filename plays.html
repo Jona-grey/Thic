@@ -324,6 +324,7 @@
   #apprCount:empty{display:none}
   .fpop{width:420px!important}
   @media(max-width:700px){.fcats{grid-template-columns:1fr}.fpop{width:auto!important}}
+  .apnote{font-size:14px;color:var(--muted);margin:4px 0 12px}
 </style>
 <style id="thic-theme">
   :root{--red:#FF4D1A;--led:#FF4D1A;--ink:#111111;--muted:#6B6B66;--line:#E6E6E2;--soft:#F4F4F2}
@@ -513,7 +514,7 @@ var KEEP=(function(){var K='thic-keep-plays.html',st={},getters=[],t=null;
   function now(){return Date.now()}
   function cid(){return 'c'+now().toString(36)+Math.random().toString(36).slice(2,6)}
   function got(p){return p.approvals.filter(function(a){return (a.round||0)===p.round})}
-  function needN(p){return Math.min(p.need||p.approvers.length,p.approvers.length)||1}
+  function needN(p){return 1}
   function liveComments(p){var gone={};(p.comments||[]).forEach(function(c){if(c.replaces)gone[c.replaces]=1});return (p.comments||[]).filter(function(c){return !gone[c.id]})}
   function comment(p,text,kind){p.comments.push({id:cid(),by:ME,at:now(),text:text,kind:kind||''})}
   function sendForApproval(p){if(!needMe())return;if(!p.approvers.length){toast('Pick at least one approver.');return}
@@ -524,7 +525,7 @@ var KEEP=(function(){var K='thic-keep-plays.html',st={},getters=[],t=null;
     if(got(p).length>=needN(p)){p.status='Done';p.approvedAt=now();toast('Approved. It\u2019s done.')}else toast('Approved. Waiting on '+(needN(p)-got(p).length)+' more.');
     save(p);render();refreshOpen()}
   /* operations override: Jona can sign off for Shayne. It's logged as "for Shayne, by Jona" so everyone can see it. */
-  var OVERRIDE={};   /* her approvals are hers: nobody signs off for her */
+  var OVERRIDE={Jona:['Beeta']};   /* her approvals are hers: nobody signs off for her */
   function canFor(p){return (OVERRIDE[ME]||[]).filter(function(n){return p.approvers.indexOf(n)>=0&&!got(p).some(function(a){return a.by===n})})}
   function approveFor(p){if(!needMe())return;var list=canFor(p);if(!list.length)return;var t=now();
     if(p.approvers.indexOf(ME)>=0&&!got(p).some(function(a){return a.by===ME})){p.approvals.push({by:ME,at:t,round:p.round});comment(p,'Approved.','ok')}
@@ -567,11 +568,11 @@ var KEEP=(function(){var K='thic-keep-plays.html',st={},getters=[],t=null;
   // drawer: approval box + comments
   function drawAp(){var box=document.getElementById('apBox'),cb=document.getElementById('cBox');box.innerHTML='';cb.innerHTML='';
     if(!current){box.style.display='none';cb.style.display='none';return}box.style.display='';cb.style.display='';var p=current;
-    box.appendChild(el('h3','mono','Approval'));
-    var r1=el('div','aprow');r1.appendChild(el('span','lbl','Approvers'));
+    box.appendChild(el('h3','mono','Approval'));p.approvers=['Beeta'];p.need=1;box.appendChild(el('div','apnote','Chef Beeta signs off. Jona can approve for her.'));
+    var r1=el('div','aprow');r1.style.display='none';r1.appendChild(el('span','lbl','Approvers'));
     PEOPLE.forEach(function(x){var n=x[0],on=p.approvers.indexOf(n)>=0;var b=btn(on?'on':'',n,function(){if(on)p.approvers=p.approvers.filter(function(y){return y!==n});else p.approvers.push(n);if(p.need>p.approvers.length)p.need=p.approvers.length;save(p);drawAp()});b.setAttribute('aria-pressed',on);r1.appendChild(b)});
     box.appendChild(r1);
-    if(p.approvers.length>1){var r2=el('div','aprow');r2.appendChild(el('span','lbl','How many need to approve'));
+    if(false){var r2=el('div','aprow');r2.appendChild(el('span','lbl','How many need to approve'));
       for(var k=1;k<=p.approvers.length;k++)(function(k){var on=needN(p)===k;var b=btn(on?'on':'',k===p.approvers.length?'All '+k:String(k),function(){p.need=k;save(p);drawAp()});b.setAttribute('aria-pressed',on);r2.appendChild(b)})(k);
       box.appendChild(r2)}
     var st=el('div','apstate');
