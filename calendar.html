@@ -613,5 +613,62 @@ go();var q=null;new MutationObserver(function(){clearTimeout(q);q=setTimeout(go,
   if(document.readyState!=='loading')soon();else document.addEventListener('DOMContentLoaded',soon);
   try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(ms[i].addedNodes.length||ms[i].type==='characterData'){soon();return}}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true})}catch(e){}})();
 </script>
+<!-- Calendar first-visit intro (Dec 14) -->
+<style>
+.ct-hole{position:fixed;z-index:2147483000;box-shadow:0 0 0 200vmax rgba(0,0,0,.74);outline:2px solid #fff;outline-offset:4px;pointer-events:none;transition:all .25s ease;border-radius:10px}
+.ct-card{position:fixed;z-index:2147483001;width:min(340px,calc(100vw - 32px));background:#111;color:#fff;border:1.5px solid #fff;padding:18px 18px 16px;font:15px/1.45 Inter,system-ui,sans-serif;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.ct-card .k{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:#FF4D1A;margin-bottom:8px}
+.ct-card h4{margin:0 0 6px;font:800 17px/1.2 Inter,system-ui,sans-serif;color:#fff}
+.ct-card p{margin:0 0 14px;color:#ddd}
+.ct-card .r{display:flex;justify-content:space-between;align-items:center}
+.ct-card button{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;border-radius:0}
+.ct-card .nx{background:#FF4D1A;color:#111;border:0;padding:10px 16px}
+.ct-card .sk{background:none;color:#aaa;border:0;padding:10px 0}
+.ct-dim{position:fixed;inset:0;z-index:2147482999}
+/* the page turns every shadow off; the spotlight needs its own */
+.ct-hole.ct-hole{box-shadow:0 0 0 200vmax rgba(0,0,0,.74)!important;border-radius:10px!important}
+.ct-card.ct-card{box-shadow:0 18px 40px rgba(0,0,0,.4)!important}
+</style>
+<script>
+(function(){
+  var who=(function(){try{return localStorage.getItem('thic-me')||'me'}catch(e){return 'me'}})(),TK='thic-caltour-'+who;
+  function get(){try{return localStorage.getItem(TK)}catch(e){return null}}
+  function set(){try{localStorage.setItem(TK,'done')}catch(e){}}
+  var ALL=[
+    {sel:'.day.today',alt:'#week',h:'Your calendar, live',p:'It opens on this week. Today is outlined, and days that have passed fade back.'},
+    {sel:'#week',h:'Nothing falls behind',p:'If a step isn’t finished on its day, it moves to the next working day on its own. Weekends and the holiday pause (Dec 24 to Jan 1) are skipped.'},
+    {sel:'.tds',h:'Approve once',p:'Tap Approve these dates. If we change a date later, this box comes back so you can approve the new one.'}
+  ],STEPS=[],hole,card,dim,i=0;
+  function elOf(st){var e=document.querySelector(st.sel)||(st.alt&&document.querySelector(st.alt));return e&&e.getBoundingClientRect().width?e:null}
+  function place(){if(!hole)return;var e=elOf(STEPS[i]);if(!e){end();return}var b=e.getBoundingClientRect(),pad=4;
+    hole.style.left=(b.left-pad)+'px';hole.style.top=(b.top-pad)+'px';hole.style.width=(b.width+pad*2)+'px';hole.style.height=(b.height+pad*2)+'px';
+    var cw=card.offsetWidth,ch=card.offsetHeight,vw=innerWidth,vh=innerHeight,y;
+    if(b.bottom+16+ch<vh)y=b.bottom+16;else if(b.top-16-ch>0)y=b.top-16-ch;else y=Math.max(16,vh-ch-16);
+    card.style.left=Math.min(Math.max(16,b.left),vw-cw-16)+'px';card.style.top=y+'px'}
+  function draw(){var st=STEPS[i];card.innerHTML='';
+    function add(t,c,x){var e=document.createElement(t);if(c)e.className=c;e.textContent=x;card.appendChild(e);return e}
+    add('div','k',(i+1)+' of '+STEPS.length);add('h4','',st.h);add('p','',st.p);
+    var row=document.createElement('div');row.className='r';
+    var sk=document.createElement('button');sk.type='button';sk.className='sk';sk.textContent=i<STEPS.length-1?'Skip':'';sk.onclick=end;
+    var nx=document.createElement('button');nx.type='button';nx.className='nx';nx.textContent=i<STEPS.length-1?'Next':'Got it';
+    nx.onclick=function(){if(i<STEPS.length-1){i++;draw()}else end()};
+    row.appendChild(sk);row.appendChild(nx);card.appendChild(row);
+    var e=elOf(st);if(e&&e.scrollIntoView)e.scrollIntoView({block:'center'});
+    setTimeout(function(){place();if(card&&card.scrollIntoView)card.scrollIntoView({block:'nearest'})},120);place();try{nx.focus({preventScroll:true})}catch(x){}}
+  function start(){if(hole)return;STEPS=ALL.filter(function(s){return elOf(s)});if(!STEPS.length)return;i=0;
+    dim=document.createElement('div');dim.className='ct-dim';hole=document.createElement('div');hole.className='ct-hole';
+    card=document.createElement('div');card.className='ct-card';card.setAttribute('role','dialog');card.setAttribute('aria-label','How the calendar works');
+    document.body.appendChild(dim);document.body.appendChild(hole);document.body.appendChild(card);try{parent.postMessage({thic:'tour',on:true},'*')}catch(x){}
+    addEventListener('resize',place);addEventListener('scroll',place,true);draw()}
+  function end(){set();try{parent.postMessage({thic:'tour',on:false},'*')}catch(x){}[dim,hole,card].forEach(function(e){if(e&&e.parentNode)e.parentNode.removeChild(e)});hole=card=dim=null;
+    removeEventListener('resize',place);removeEventListener('scroll',place,true)}
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&hole)end()});
+  addEventListener('message',function(e){if(e&&e.data&&e.data.thic==='caltour'){try{e.source&&e.source.postMessage({thic:'caltour-ok'},'*')}catch(x){}if(document.querySelector('.day'))start()}});
+  /* first visit: wait until the week and the dates card have loaded */
+  if(get()==null){var n=0;(function wait(){n++;var w=document.getElementById('qWait');if((!w||w.style.display==='none'||!w.isConnected)&&document.querySelector('.day')&&(document.querySelector('.tds')||n>12)){setTimeout(start,400);return}if(n<40)setTimeout(wait,250)})()}
+  window.__calTour=start;
+})();
+</script>
+
 </body>
 </html>
