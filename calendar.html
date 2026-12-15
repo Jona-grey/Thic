@@ -231,6 +231,7 @@ var KEEP=(function(){var K='thic-keep-calendar.html',st={},getters=[],t=null;
     {day:2,s:'14:00',e:'15:00',type:'call'},{day:4,s:'14:00',e:'15:00',type:'call'}
   ];
   var PAUSE=['2026-12-24','2027-01-01'];   // holiday pause: no calls
+  var CALLS_START='2026-12-15';   // first call that actually happened
   var SEED={items:[{"id": "c1", "date": "2026-12-24", "type": "deadline", "title": "Holiday pause starts: no calls, nothing due", "who": "Jona"}, {"id": "c2", "date": "2027-01-01", "type": "deadline", "title": "Holiday pause ends", "who": "Jona"}, {"id": "c3", "date": "2027-02-02", "type": "deadline", "title": "Phase One done", "who": "Jona"}, {"id": "c4", "date": "2027-02-03", "type": "todo", "title": "Break: Phase Two gets built out (to Feb 8)", "who": "Jona"}, {"id": "c5", "date": "2027-02-09", "type": "event", "title": "Phase Two starts", "who": "Jona"}],series:{}};
   var TYPES={todo:'To-do',meeting:'Meeting',event:'Event or shoot',drop:'Drop or email',deadline:'Deadline'};
 
@@ -285,6 +286,7 @@ var KEEP=(function(){var K='thic-keep-calendar.html',st={},getters=[],t=null;
   function scheduleFor(day){
     var ds=ymd(day),dnum=(day.getDay()+6)%7+1,out=[];
     if(ds>=PAUSE[0]&&ds<=PAUSE[1])return out;
+    if(ds<CALLS_START)return out;
     WEEKLY.forEach(function(w){
       if(w.day!==dnum)return;
       var type=(w.everyOther&&!contentOn(day))?'busy':w.type;
