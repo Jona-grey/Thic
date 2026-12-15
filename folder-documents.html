@@ -39,7 +39,7 @@ ul.up li em{font-style:normal;color:var(--muted);font-size:12px}ul.up li.ok em{c
 <script>
 (function(){
 var SYNC_URL='https://script.google.com/macros/s/AKfycbxxSk5ChY_2IOwKLvHsR5dAWggNEzihitlkmk6qtbLzAjQ3NU7S0I8xSpT4mXGAJygl9A/exec',SYNC_KEY='thick-phase-one';
-var KIND='documents',ITEMS=[{"id": "loi", "t": "Signed Letter of Intent", "note": "Our agreement, signed Dec 2026.", "when": "Coming today"}, {"id": "codex", "t": "Your Crucible: Archetype Identity Codex", "note": "Your archetypes on one page.", "when": "After Dec 15", "play": "t06"}, {"id": "brief", "t": "One-page brief", "note": "What we are building and why.", "when": "After Dec 15", "play": "t07"}, {"id": "shade", "t": "Your full Crucible", "note": "Delivered in parts after Phase One.", "when": "After Phase One", "play": "t21"}];
+var KIND='documents',ITEMS=[{"id": "loi", "t": "Signed Letter of Intent", "note": "Our agreement, signed Dec 2026.", "when": "Signed", "url": "https://www.dropbox.com/scl/fi/rjwwzi2rzcoxh9op8jhbm/Complete_with_Docusign_THIC_Letter_of_Intent.pdf?rlkey=p8ak5ibwadcdso33mehslitpp&st=g4wto3m7&dl=1", "ready": "Signed Dec 2026. Tap to download.", "btn": "Download"}, {"id": "codex", "t": "Your Crucible: Archetype Identity Codex", "note": "Your archetypes on one page.", "when": "After Dec 15", "play": "t06"}, {"id": "brief", "t": "One-page brief", "note": "What we are building and why.", "when": "After Dec 15", "play": "t07"}, {"id": "shade", "t": "Your full Crucible", "note": "Delivered in parts after Phase One.", "when": "After Phase One", "play": "t21"}];
 var main=document.getElementById('main');
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 if(KIND==='uploads'){
@@ -55,7 +55,7 @@ if(KIND==='uploads'){
   return}
 function draw(urls){main.innerHTML=ITEMS.map(function(it){var u=urls[it.id]||it.url||'';
   return '<div class="row'+(u?' on':'')+'"><div class="ic" aria-hidden="true">'+(u?'↓':'•')+'</div><div class="tx"><b>'+esc(it.t)+'</b><span>'+esc(u?(it.ready||it.note):it.note)+'</span></div>'+
-    (u?'<a class="go mono" href="'+esc(u)+'" target="_blank" rel="noopener">Open</a>':'<span class="lock mono">'+esc(it.when||'Soon')+'</span>')+'</div>'}).join('')}
+    (u?'<a class="go mono" href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(it.btn||'Open')+'</a>':'<span class="lock mono">'+esc(it.when||'Soon')+'</span>')+'</div>'}).join('')}
 draw({});
 function get(n){return fetch(SYNC_URL+'?key='+SYNC_KEY+'&action=board&name='+n+'&t='+Date.now()).then(function(r){return r.json()}).then(function(d){return d&&d.ok&&d.data?JSON.parse(d.data):null}).catch(function(){return null})}
 Promise.all([get('files'),get('plays')]).then(function(r){var urls=r[0]||{},plays=r[1]||[];
