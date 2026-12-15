@@ -101,6 +101,10 @@
   @media (max-width:900px){.week{grid-template-columns:1fr}.day{min-height:0}}
   select,select.btn{-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='20' viewBox='0 0 14 20'%3E%3Ctext x='7' y='15' text-anchor='middle' font-family='Menlo,Consolas,monospace' font-size='16' fill='%23111111'%3E%E2%86%93%3C/text%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:14px 20px;padding-right:46px}
   select::-ms-expand{display:none}
+  .day.past{opacity:.5}
+  .day.past:hover{opacity:1}
+  .chip.play.done{background:#F2F7EE;border-left-color:#3E8E41}
+  .chip.play.done small{color:#3E8E41}
 </style>
 <style id="thic-theme">
   :root{--red:#FF4D1A;--led:#FF4D1A;--ink:#111111;--muted:#6B6B66;--line:#E6E6E2;--soft:#F4F4F2}
@@ -246,7 +250,13 @@ var KEEP=(function(){var K='thic-keep-calendar.html',st={},getters=[],t=null;
   /* dated plays from Strategy show on the calendar too (read only here; edit them in Strategy) */
   var PLAYS=[];
   function pullPlays(){syncGet('plays').then(function(d){if(!d.ok||!d.data)return;var x=JSON.parse(d.data);PLAYS=Array.isArray(x)?x:[];render()}).catch(function(){}).then(function(){qReady()})}
-  function playsFor(ds){return PLAYS.filter(function(p){return p&&!p.x&&p.status!=='Done'&&p.date===ds})}
+  var PAUSE=['2026-12-24','2027-01-01'];
+  function isJ(){try{return (localStorage.getItem('thic-me')||'')==='Jona'}catch(e){return false}}
+  function workday(ds){var d=parseYmd(ds);for(var n=0;n<60;n++){var w=d.getDay(),y=ymd(d);if(w!==0&&w!==6&&!(y>=PAUSE[0]&&y<=PAUSE[1]))return y;d=addDays(d,1)}return ds}
+  function liveDate(date){var t=ymd(new Date());return date&&date<t?workday(t):date}
+  function doneDay(p){return p.approvedAt?ymd(new Date(p.approvedAt)):p.date}
+  function playsFor(ds){return PLAYS.filter(function(p){if(!p||p.x||!p.date)return false;return p.status==='Done'?doneDay(p)===ds:liveDate(p.date)===ds})}
+  function shortD(ds){var d=parseYmd(ds);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}
   function openPlay(){try{if(window.parent&&window.parent.suplayOpenSection){window.parent.suplayOpenSection('strategy');return}}catch(e){}}
   function pull(){
     pullPlays();
@@ -283,7 +293,8 @@ var KEEP=(function(){var K='thic-keep-calendar.html',st={},getters=[],t=null;
     var m=[];out.forEach(function(x){var l=m[m.length-1];if(l&&l.type==='busy'&&x.type==='busy'&&l.e===x.s){l.e=x.e}else m.push(x)});
     return m;
   }
-  function itemsFor(ds){return db.items.filter(function(i){return i.date===ds}).sort(function(a,b){return (a.time||'99').localeCompare(b.time||'99')})}
+  function rolls(i){return !i.done&&(i.type==='todo'||i.type==='deadline'||i.type==='drop')}
+  function itemsFor(ds){return db.items.filter(function(i){return (rolls(i)?liveDate(i.date):i.date)===ds}).sort(function(a,b){return (a.time||'99').localeCompare(b.time||'99')})}
   function itemTime(i){return i.time?fmt(zoneToMs(i.zone||viewerTz,i.date,i.time)):''}
 
   // ---------- week ----------
@@ -295,14 +306,14 @@ var KEEP=(function(){var K='thic-keep-calendar.html',st={},getters=[],t=null;
     var wk=document.getElementById('week');wk.innerHTML='';
     for(var i=0;i<7;i++){(function(i){
       var day=addDays(weekStart,i),ds=ymd(day);
-      var card=el('div','day'+(i>4?' weekend':'')+(ds===today?' today':''));
+      var card=el('div','day'+(i>4?' weekend':'')+(ds===today?' today':'')+(ds<today?' past':''));
       var hd=btn('dhd','',function(){openDay(day)});hd.setAttribute('aria-label','Open '+longDate(day));
       hd.appendChild(el('span','dname mono',DAYS[i].slice(0,3)));hd.appendChild(el('span','dnum',String(day.getDate())));
       card.appendChild(hd);
       var sched=scheduleFor(day).filter(function(s){return s.type!=='busy'});
       sched.forEach(function(s){card.appendChild(btn('chip '+s.type,fmt(s.s)+' '+s.title,function(){openDay(day);openSeries(s,day)}))});
       var list=itemsFor(ds),pl=playsFor(ds);
-      pl.forEach(function(p){var b=btn('chip play','',openPlay);b.title='Open in Strategy';b.appendChild(el('small','',['Play',p.status==='In Progress'?'In play':p.status].filter(Boolean).join(' \u00b7 ')));b.appendChild(document.createTextNode(p.title));card.appendChild(b)});
+      pl.forEach(function(p){var dn=p.status==='Done',mv=!dn&&p.date!==ds;var b=btn('chip play'+(dn?' done':''),'',openPlay);b.title='Open in Strategy';b.appendChild(el('small','',dn?'\u2713 Done':['Play',p.status==='In progress'?'In play':p.status].filter(Boolean).join(' \u00b7 ')+(mv&&isJ()?' \u00b7 moved from '+shortD(p.date):'')));b.appendChild(document.createTextNode(p.title));card.appendChild(b)});
       list.slice(0,4).forEach(function(it){
         var b=btn('it','',function(){openDay(day);openItem(it)});
         b.appendChild(el('i','dot t-'+it.type));b.appendChild(el('span',it.done?'done':'',(itemTime(it)?itemTime(it)+' ':'')+it.title));
@@ -344,7 +355,7 @@ var KEEP=(function(){var K='thic-keep-calendar.html',st={},getters=[],t=null;
     var list=itemsFor(ds),pl=playsFor(ds);
     if(!list.length&&!pl.length)ul.appendChild(el('li','empty','Nothing added yet.'));
     pl.forEach(function(p){var li=el('li','item play');var main=btn('main','',openPlay);main.appendChild(el('div','ttl',p.title));
-      main.appendChild(el('div','meta',['Play in Strategy',p.status,p.lead?'Lead: '+p.lead:''].filter(Boolean).join(' \u00b7 ')+'  \u2192'));li.appendChild(main);ul.appendChild(li)});
+      main.appendChild(el('div','meta',['Play in Strategy',p.status==='Done'?'\u2713 Done':p.status,p.lead?'Lead: '+p.lead:'',(p.status!=='Done'&&p.date!==ds&&isJ())?'moved from '+shortD(p.date):''].filter(Boolean).join(' \u00b7 ')+'  \u2192'));li.appendChild(main);ul.appendChild(li)});
     list.forEach(function(it){
       var li=el('li','item');
       var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!it.done;cb.setAttribute('aria-label','Mark done: '+it.title);
