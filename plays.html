@@ -248,6 +248,82 @@
   @media (max-width:760px){.dzin{grid-template-columns:1fr}.sgf{grid-template-columns:1fr}}
   @media (prefers-reduced-motion:reduce){.mic.rec{animation:none}}
   .dzprev{margin:6px 0 10px;border-radius:10px;overflow:hidden;background:#f3f3f3;max-width:360px}.dzprev img{display:block;width:100%;max-height:220px;object-fit:cover}.dzprevt{font-size:12px;padding:8px 10px;color:#555;word-break:break-all}
+  .fwrap{position:relative}
+  .fpop{position:absolute;right:0;top:calc(100% + 8px);z-index:20;background:#fff;border:1.5px solid var(--ink);padding:14px 16px 16px;width:270px;max-width:calc(100vw - 40px);box-shadow:0 12px 30px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:8px}
+  .fpop[hidden]{display:none}
+  .fpop>p.mono{margin:6px 0 0;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .fpop select{-webkit-appearance:none;appearance:none;width:100%;min-height:40px;border:1.5px solid var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23111'/%3E%3C/svg%3E") right 12px center/10px no-repeat;color:var(--ink);font:500 14px Inter,system-ui,sans-serif;padding:0 32px 0 12px;border-radius:0}
+  .fpop .frow{display:flex;gap:8px;flex-wrap:wrap}.fpop .frow .pill{flex:1}
+  .fpop #brandBtn{display:none}
+  .fpop .brandwrap{position:static}.fpop .brandleg{display:block;position:static;box-shadow:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0;margin-top:6px;min-width:0}
+  #fBtn b{display:inline-block;min-width:18px;height:18px;line-height:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:var(--ink);color:#fff;font-size:11px;text-align:center}
+  .top .count{margin-top:8px;font-size:12px;color:var(--muted)}
+  #fBtn b[hidden]{display:none}
+  @media(max-width:700px){.filters>.spacer{display:none}}
+  .vsw{display:inline-flex;margin:14px 0 18px;border:1.5px solid #111}
+  .vsw button{border:0;background:#fff;color:#111;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;padding:0 16px;height:34px;cursor:pointer;border-radius:0}
+  .vsw button+button{border-left:1.5px solid #111}
+  .vsw button.on{background:#111;color:#fff;cursor:default}
+  .vsw button:not(.on):hover{background:#f1f1ee}
+  .tb-plus{width:auto!important;min-width:48px;height:auto!important;align-self:stretch;padding:0 14px;border:1.5px dashed #111!important;border-radius:0!important;background:#fff!important;font-size:20px}
+  .tb-plus:hover{border-style:solid!important}
+  @media(max-width:700px){
+    .filters{flex-wrap:nowrap!important;gap:8px}
+    #projPills{flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    #projPills::-webkit-scrollbar{display:none}
+    #projPills,#projPills .tagbar,#projPills.tagbar{flex-wrap:nowrap!important}
+    #projPills>*,#projPills .tagbar>*{flex:none}
+    #projPills button,#projPills .pill{white-space:nowrap}
+    .tb-menu{position:fixed!important;left:16px!important;right:16px!important;top:22vh!important;width:auto!important}
+    .fwrap{flex:none}
+  }
+  #projPills{display:none!important}
+  .filters>.spacer{display:none!important}
+  .filters{flex-wrap:nowrap!important;gap:12px!important}
+  .fwrap{flex:none}
+  .fsum{font-size:13px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fpop{left:0!important;right:auto!important;width:300px!important;max-height:72vh;overflow:auto}
+  .fhead{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .fhead span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+  .fhead button{border:0;background:none;color:var(--red);font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+  .fcats{display:flex;flex-direction:column}
+  .fcats label{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14px;cursor:pointer}
+  .fcats input{width:18px;height:18px;margin:0;accent-color:#111}
+  .fcats .grp{font:600 10px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:8px 0 2px}
+  #focus{display:none!important}
+  .cplus,.cstar{display:inline-flex;align-items:center;justify-content:center;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;flex:none}
+  .cplus svg,.cstar svg{width:100%;height:100%}
+  .cplus.lg{width:46px;height:46px;margin-right:2px;color:var(--red)}
+  .cplus.lg:hover{color:var(--ink)}
+  .cplus.sm{width:22px;height:22px;color:var(--muted)}
+  .cplus.sm:hover{color:var(--red)}
+  .colhd b .cn{font-size:12px;color:var(--muted);font-weight:600}
+  .cstar{width:46px;height:46px}
+  .filters{gap:12px!important}
+  .cstar:hover,.cstar[aria-expanded="true"]{color:var(--red)}
+  .swrap{position:relative;flex:none;display:inline-flex}
+  .spop{position:absolute;left:0;top:calc(100% + 8px);z-index:21;background:#fff;border:1.5px solid var(--ink);padding:14px 16px 10px;width:300px;max-width:calc(100vw - 40px);box-shadow:0 12px 30px rgba(0,0,0,.12)}
+  .spop[hidden]{display:none}
+  .spop .row{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;cursor:pointer;font:inherit;color:var(--ink)}
+  .spop .row:first-child{border-top:0}
+  .spop .row small{display:block;font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:3px}
+  .spop .row b{font-weight:600}
+  .spop .row.none b{color:var(--muted);font-weight:400}
+  .spop .row:hover b{text-decoration:underline}
+  #hideDone.on{background:var(--ink);color:#fff}
+  .topr{display:flex;align-items:center}
+  .filters{align-items:center;flex-wrap:nowrap!important}
+  .filters #dzBtn{height:46px;flex:none;margin:0}
+  .filters #fBtn{height:46px}
+  .filters #projPills{min-width:0;overflow-x:auto}
+  @media(max-width:700px){.filters{position:relative}.fwrap,.swrap{position:static!important}.fpop,.spop{left:0!important;right:0!important;width:auto!important;max-width:none!important}}
+  .fpop .brandwrap{display:none!important}
+  .fcats{display:grid!important;grid-template-columns:1fr 1fr;gap:0 20px}
+  .fcats .gcol{display:flex;flex-direction:column;min-width:0}
+  .fsw{flex:none;width:4px;height:18px;margin-left:-2px}
+  #apprCount:empty{display:none}
+  .fpop{width:420px!important}
+  @media(max-width:700px){.fcats{grid-template-columns:1fr}.fpop{width:auto!important}}
 </style>
 <style id="thic-theme">
   :root{--red:#FF4D1A;--led:#FF4D1A;--ink:#111111;--muted:#6B6B66;--line:#E6E6E2;--soft:#F4F4F2}
@@ -266,24 +342,22 @@
   <div class="top">
     <div>
       <h1><i class="mark" aria-hidden="true"></i>Strategy</h1>
-      <div class="sub mono">Every project in the works · Lead owns it · Corner backs it up</div>
+      <div class="sub mono">Every project in the works · Lead owns it · Corner backs it up</div><div class="count" id="count"></div><div class="vsw" role="group" aria-label="View"><button type="button" class="on" aria-pressed="true">Board</button><button type="button" data-go="progress">Timeline</button></div>
     </div>
-    <div class="topr"><label class="me mono" id="meWrap">You are <select id="meSel" aria-label="Who is using the dashboard"></select></label><button class="btn mono dz" id="dzBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Drop Zone<b id="dzCount"></b></button><button class="btn red mono" id="newBtn">+ New play</button></div>
-  </div>
-
-  <div class="filters" id="filters">
-    <div id="projPills"></div>
-    <span class="spacer"></span>
-    <select id="whoSel" aria-label="Filter by person"></select>
-    <button class="pill appr" id="apprBtn" type="button">Approvals<b id="apprCount">0</b></button>
-    <button class="pill open" id="openOnly">Open only</button>
-    <span class="brandwrap"><button class="pill" id="brandBtn" type="button" aria-expanded="false">Modules ▾</button><span class="brandleg" id="brandLeg" role="dialog" aria-label="Brand colors"></span></span>
-    <span class="count" id="count"></span>
+    <div class="topr"><label class="me mono" id="meWrap">You are <select id="meSel" aria-label="Who is using the dashboard"></select></label></div>
   </div>
 
   <div class="lyrabar" id="lyraBar" hidden></div>
   <div class="lyrapane" id="lyraPane" hidden></div>
-  <div class="focus" id="focus" hidden></div>
+  <div class="filters" id="filters">
+    <button class="cplus lg" id="newBtn" type="button" aria-label="New play" title="New play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10.25"/><path d="M12 7.5v9M7.5 12h9"/></svg></button><button class="btn mono dz" id="dzBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Drop Zone<b id="dzCount"></b></button>
+    <span class="swrap"><button class="cstar" id="starBtn" type="button" aria-expanded="false" aria-label="Everyone’s #1" title="Everyone’s #1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10.25"/><path d="M12 6.9l1.55 3.3 3.6.42-2.66 2.47.7 3.56L12 14.86l-3.19 1.79.7-3.56-2.66-2.47 3.6-.42z"/></svg></button><div class="spop" id="starPop" hidden><div class="fhead"><span class="mono">Everyone’s #1</span></div><div id="starList"></div></div></span>
+    <div id="projPills"></div>
+    <span class="spacer"></span>
+    <span class="fwrap"><button class="pill" id="fBtn" type="button" aria-expanded="false">Filter<b id="fN" hidden></b> ▾</button><div class="fpop" id="fPop" hidden><div class="fhead"><span class="mono">Filter</span><button type="button" id="fClear">Clear all</button></div><div class="fcats" id="fCats"></div><p class="mono">Person</p><select id="whoSel" aria-label="Filter by person"></select><p class="mono">Show</p><div class="frow"><button class="pill appr" id="apprBtn" type="button">Approvals<b id="apprCount">0</b></button><button class="pill open" id="openOnly" type="button">Unassigned</button><button class="pill" id="hideDone" type="button">Hide finished</button></div><span class="brandwrap"><button class="pill" id="brandBtn" type="button" aria-expanded="false">Modules ▾</button><span class="brandleg" id="brandLeg" role="dialog" aria-label="Brand colors"></span></span></div></span>
+  </div>
+
+    <div class="focus" id="focus" hidden></div>
   <div class="board" id="board"></div>
   <div class="note" id="note"></div>
 </div>
@@ -353,13 +427,13 @@ var KEEP=(function(){var K='thic-keep-plays.html',st={},getters=[],t=null;
 (function(){
   var SHEET_URL='sheet';
   var STATUSES=['Concept','Up next','In progress','Review','Done'];
-  var BRANDS=['Data','Voice','Visual ID','Packaging','Shade','Phase Two'];
+  var BRANDS=['Data','Voice','Visual ID','Packaging','Crucible','Phase Two'];
   var TAGS=BRANDS.concat(['Call','Copy','Approval','Sales','Ideas']);
   var RENAME={'Brand & graphics':'Design Development','Ideas for later':'Archive'};
   var PEOPLE=[['Beeta','CB'],['Jona','JG']];
   var ROLE={Beeta:'Chef Beeta'};
   function P(title,tags,status,lead,notes){return {title:title,tags:tags,status:status==='Idea'?'Concept':status,lead:lead||'',corner:[],notes:notes||'',link:'',date:''}}
-  var SEED=[{"id": "t01", "title": "Send the questionnaire", "tags": ["Data"], "status": "Done", "lead": "Jona", "corner": [], "notes": "Sent Monday Dec 7.", "link": "", "date": "2026-12-07", "start": "2026-12-07", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t02", "title": "Fill out the questionnaire", "tags": ["Data"], "status": "In progress", "lead": "Beeta", "corner": [], "notes": "About an hour, with breaks. It saves as you go, and you can talk instead of type. What Jona needs to start: the Shade questions, the photo swipes, the packaging picks and your story. Everything else can come in later.", "link": "https://www.pdfprojects.com/thic-questionnaire", "date": "2026-12-13", "start": "2026-12-13", "trigger": "Starts now. Everything after it waits on this.", "work": "", "buffer": "", "top1": ["Beeta"], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t03", "title": "Send uploads: P&L, price per jar, nutrition facts, logo files, jar photos", "tags": ["Data"], "status": "Up next", "lead": "Beeta", "corner": [], "notes": "Can trail the questionnaire. Nutrition facts are needed before the label content list.", "link": "", "date": "2026-12-15", "start": "2026-12-15", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t04", "title": "Dashboard walkthrough + Crucible intro", "tags": ["Data", "Shade", "Call"], "status": "In progress", "lead": "Jona", "corner": [], "notes": "On the Thursday Dec 10 call: the full plan step by step, then what Shade is and how it works. Doesn't need your answers.", "link": "", "date": "2026-12-10", "start": "2026-12-10", "trigger": "", "work": "", "buffer": "", "top1": ["Jona"], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t05", "title": "Read your answers and pull story notes", "tags": ["Data"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "", "link": "", "date": "2026-12-10", "start": "2026-12-10", "trigger": "Starts when the questionnaire is done.", "work": "2 to 3 hours", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t06", "title": "Your Shade: one-page Archetype Identity Codex", "tags": ["Data", "Shade"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Your five archetypes, one for each part of the psyche, plus the storytelling. Presented on the Tuesday Dec 15 call.", "link": "", "date": "2026-12-15", "start": "2026-12-15", "trigger": "Starts when the questionnaire is done.", "work": "Shade build", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t07", "title": "One-page brief", "tags": ["Data"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Who thic is for and the feeling it sells, one positioning line, voice in 3 words (and 3 it's never), visual direction from your picks, what changes on the label and what stays, what's not in Phase One. Presented Dec 15, approved within a day.", "link": "", "date": "2026-12-15", "start": "2026-12-11", "trigger": "Starts when the questionnaire is done.", "work": "3 to 4 hours", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t08", "title": "Voice and tone guide with your short story: first look", "tags": ["Voice"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Voice in 3 words, cognitive style (\"thic thinks like...\"), tone by situation, do and don't lines, and a short origin story of about 150 words in your voice. First look on the Thursday Dec 17 call.", "link": "", "date": "2026-12-17", "start": "2026-12-11", "trigger": "", "work": "4 to 6 hours", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t09", "title": "Final voice and tone guide", "tags": ["Voice"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Delivered on the Tuesday Dec 22 call, then you approve.", "link": "", "date": "2026-12-22", "start": "2026-12-22", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t10", "title": "First conversations: product names, taglines, about section", "tags": ["Voice", "Copy", "Call"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "On the Dec 22 call. The research and options to consider, with no pressure to change anything. Decide by the next call, or anytime over the break.", "link": "", "date": "2026-12-22", "start": "2026-12-22", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t11", "title": "Drafts: product names, taglines, about section", "tags": ["Voice", "Copy"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Lands Jan 5 if you decide over the break, otherwise Jan 7.", "link": "", "date": "2027-01-05", "start": "2027-01-04", "trigger": "Starts when you decide on the Dec 22 first conversations.", "work": "1 to 2 days", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t12", "title": "Brand mood board", "tags": ["Visual ID"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "One board, built from your photo swipes and packaging picks. Presented Dec 17, approved within a day.", "link": "", "date": "2026-12-17", "start": "2026-12-16", "trigger": "Starts when the brief is approved.", "work": "4 to 6 hours", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t13", "title": "Branding and identity: first draft", "tags": ["Visual ID"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Presented on the Tuesday Jan 5 call. Approve by Thursday Jan 7.", "link": "", "date": "2027-01-05", "start": "2026-12-18", "trigger": "Starts when the mood board is approved.", "work": "5 to 7 days", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t14", "title": "Brand Guidelines v1: logo, colors, type", "tags": ["Visual ID"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "", "link": "", "date": "2027-01-12", "start": "2027-01-08", "trigger": "Starts when the branding is approved.", "work": "1 to 2 days", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t15", "title": "Packaging mood board", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "A concept board: the motif and vibe your packaging should have, whatever the final package is. Inspiration, callouts and hierarchy, grounded in what we can source.", "link": "", "date": "2026-12-17", "start": "2026-12-16", "trigger": "", "work": "3 to 4 hours", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t16", "title": "Label content list", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Every element on the label and who owns it. Yours: flavor names, ingredients, allergens, nutrition facts, net weight, best-by, business name and address. Jona: layout, protein callout, brand elements.", "link": "", "date": "2027-01-05", "start": "2026-12-23", "trigger": "", "work": "2 hours", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t17", "title": "Final branding + first label: the style guide for all 19", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Presented on the Tuesday Jan 12 call. Approve by Thursday Jan 14.", "link": "", "date": "2027-01-12", "start": "2027-01-08", "trigger": "Hard trigger: starts only after the branding is approved.", "work": "3 to 5 days", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t18", "title": "All 19 labels", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Presented Thursday Jan 21. Approve by Tuesday Jan 26, checking every flavor's facts line by line.", "link": "", "date": "2027-01-21", "start": "2027-01-15", "trigger": "Starts when the first label is approved.", "work": "5 days", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t19", "title": "Production art and sourcing recommendation", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Print-ready files, plus a one-page recommendation for label stock that survives cold and condensation. You place the orders.", "link": "", "date": "2027-01-29", "start": "2027-01-27", "trigger": "", "work": "2 to 3 days", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t20", "title": "Final guidelines and file handoff: Phase One done", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Guidelines v1 plus the label system. All final files: vector, editable and print-ready.", "link": "", "date": "2027-02-02", "start": "2027-02-01", "trigger": "", "work": "1 day", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t21", "title": "Full Shade documents (delivered in parts)", "tags": ["Shade"], "status": "Concept", "lead": "Jona", "corner": [], "notes": "One to two weeks after Phase One. Some documents may come later, since packaging and production come first.", "link": "", "date": "2027-02-16", "start": "2027-02-09", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t22", "title": "Phase Two: sales window", "tags": ["Phase Two"], "status": "Concept", "lead": "Jona", "corner": [], "notes": "Starts Tue Feb 9 after a 4 working day break, about 30 days. Built out during the break (Feb 3 to 8). Sales strategy outline, sell sheet, outreach to 30 accounts, help finding the first reps.", "link": "", "date": "2027-03-11", "start": "2027-02-09", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t23", "title": "Copy extras: product descriptions, press kit, AI voice prompt", "tags": ["Phase Two", "Copy"], "status": "Concept", "lead": "Jona", "corner": [], "notes": "Comes in Phase Two.", "link": "", "date": "", "start": "", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}];
+  var SEED=[{"id": "t01", "title": "Send the questionnaire", "tags": ["Data"], "status": "Done", "lead": "Jona", "corner": [], "notes": "Sent Monday Dec 7.", "link": "", "date": "2026-12-07", "start": "2026-12-07", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t02", "title": "Fill out the questionnaire", "tags": ["Data"], "status": "In progress", "lead": "Beeta", "corner": [], "notes": "About an hour, with breaks. It saves as you go, and you can talk instead of type. What Jona needs to start: the Crucible questions, the photo swipes, the packaging picks and your story. Everything else can come in later.", "link": "https://www.pdfprojects.com/thic-questionnaire", "date": "2026-12-13", "start": "2026-12-13", "trigger": "Starts now. Everything after it waits on this.", "work": "", "buffer": "", "top1": ["Beeta"], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t03", "title": "Send uploads: P&L, price per jar, nutrition facts, logo files, jar photos", "tags": ["Data"], "status": "Up next", "lead": "Beeta", "corner": [], "notes": "Can trail the questionnaire. Nutrition facts are needed before the label content list.", "link": "", "date": "2026-12-15", "start": "2026-12-15", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t04", "title": "Dashboard walkthrough + Crucible intro", "tags": ["Data", "Crucible", "Call"], "status": "In progress", "lead": "Jona", "corner": [], "notes": "On the Thursday Dec 10 call: the full plan step by step, then what Crucible is and how it works. Doesn't need your answers.", "link": "", "date": "2026-12-10", "start": "2026-12-10", "trigger": "", "work": "", "buffer": "", "top1": ["Jona"], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t05", "title": "Read your answers and pull story notes", "tags": ["Data"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "", "link": "", "date": "2026-12-10", "start": "2026-12-10", "trigger": "Starts when the questionnaire is done.", "work": "2 to 3 hours", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t06", "title": "Your Crucible: one-page Archetype Identity Codex", "tags": ["Data", "Crucible"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Your archetypes, one for each part of the psyche, plus the storytelling. Presented on the Tuesday Dec 15 call.", "link": "", "date": "2026-12-15", "start": "2026-12-15", "trigger": "Starts when the questionnaire is done.", "work": "Crucible build", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t07", "title": "One-page brief", "tags": ["Data"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Who thic is for and the feeling it sells, one positioning line, voice in 3 words (and 3 it's never), visual direction from your picks, what changes on the label and what stays, what's not in Phase One. Presented Dec 15, approved within a day.", "link": "", "date": "2026-12-15", "start": "2026-12-11", "trigger": "Starts when the questionnaire is done.", "work": "3 to 4 hours", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t08", "title": "Voice and tone guide with your short story: first look", "tags": ["Voice"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Voice in 3 words, cognitive style (\"thic thinks like...\"), tone by situation, do and don't lines, and a short origin story of about 150 words in your voice. First look on the Thursday Dec 17 call.", "link": "", "date": "2026-12-17", "start": "2026-12-11", "trigger": "", "work": "4 to 6 hours", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t09", "title": "Final voice and tone guide", "tags": ["Voice"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Delivered on the Tuesday Dec 22 call, then you approve.", "link": "", "date": "2026-12-22", "start": "2026-12-22", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t10", "title": "First conversations: product names, taglines, about section", "tags": ["Voice", "Copy", "Call"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "On the Dec 22 call. The research and options to consider, with no pressure to change anything. Decide by the next call, or anytime over the break.", "link": "", "date": "2026-12-22", "start": "2026-12-22", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t11", "title": "Drafts: product names, taglines, about section", "tags": ["Voice", "Copy"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Lands Jan 5 if you decide over the break, otherwise Jan 7.", "link": "", "date": "2027-01-05", "start": "2027-01-04", "trigger": "Starts when you decide on the Dec 22 first conversations.", "work": "1 to 2 days", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t12", "title": "Brand mood board", "tags": ["Visual ID"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "One board, built from your photo swipes and packaging picks. Presented Dec 17, approved within a day.", "link": "", "date": "2026-12-17", "start": "2026-12-16", "trigger": "Starts when the brief is approved.", "work": "4 to 6 hours", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t13", "title": "Branding and identity: first draft", "tags": ["Visual ID"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Presented on the Tuesday Jan 5 call. Approve by Thursday Jan 7.", "link": "", "date": "2027-01-05", "start": "2026-12-18", "trigger": "Starts when the mood board is approved.", "work": "5 to 7 days", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t14", "title": "Brand Guidelines v1: logo, colors, type", "tags": ["Visual ID"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "", "link": "", "date": "2027-01-12", "start": "2027-01-08", "trigger": "Starts when the branding is approved.", "work": "1 to 2 days", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t15", "title": "Packaging mood board", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "A concept board: the motif and vibe your packaging should have, whatever the final package is. Inspiration, callouts and hierarchy, grounded in what we can source.", "link": "", "date": "2026-12-17", "start": "2026-12-16", "trigger": "", "work": "3 to 4 hours", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t16", "title": "Label content list", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Every element on the label and who owns it. Yours: flavor names, ingredients, allergens, nutrition facts, net weight, best-by, business name and address. Jona: layout, protein callout, brand elements.", "link": "", "date": "2027-01-05", "start": "2026-12-23", "trigger": "", "work": "2 hours", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t17", "title": "Final branding + first label: the style guide for all 19", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Presented on the Tuesday Jan 12 call. Approve by Thursday Jan 14.", "link": "", "date": "2027-01-12", "start": "2027-01-08", "trigger": "Hard trigger: starts only after the branding is approved.", "work": "3 to 5 days", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t18", "title": "All 19 labels", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Presented Thursday Jan 21. Approve by Tuesday Jan 26, checking every flavor's facts line by line.", "link": "", "date": "2027-01-21", "start": "2027-01-15", "trigger": "Starts when the first label is approved.", "work": "5 days", "buffer": "", "top1": [], "approvers": ["Beeta"], "need": 1, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t19", "title": "Production art and sourcing recommendation", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Print-ready files, plus a one-page recommendation for label stock that survives cold and condensation. You place the orders.", "link": "", "date": "2027-01-29", "start": "2027-01-27", "trigger": "", "work": "2 to 3 days", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t20", "title": "Final guidelines and file handoff: Phase One done", "tags": ["Packaging"], "status": "Up next", "lead": "Jona", "corner": [], "notes": "Guidelines v1 plus the label system. All final files: vector, editable and print-ready.", "link": "", "date": "2027-02-02", "start": "2027-02-01", "trigger": "", "work": "1 day", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t21", "title": "Full Crucible documents (delivered in parts)", "tags": ["Crucible"], "status": "Concept", "lead": "Jona", "corner": [], "notes": "One to two weeks after Phase One. Some documents may come later, since packaging and production come first.", "link": "", "date": "2027-02-16", "start": "2027-02-09", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t22", "title": "Phase Two: sales window", "tags": ["Phase Two"], "status": "Concept", "lead": "Jona", "corner": [], "notes": "Starts Tue Feb 9 after a 4 working day break, about 30 days. Built out during the break (Feb 3 to 8). Sales strategy outline, sell sheet, outreach to 30 accounts, help finding the first reps.", "link": "", "date": "2027-03-11", "start": "2027-02-09", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}, {"id": "t23", "title": "Copy extras: product descriptions, press kit, AI voice prompt", "tags": ["Phase Two", "Copy"], "status": "Concept", "lead": "Jona", "corner": [], "notes": "Comes in Phase Two.", "link": "", "date": "", "start": "", "trigger": "", "work": "", "buffer": "", "top1": [], "approvers": ["Jona", "Beeta"], "need": 2, "approvals": [], "comments": [], "round": 0, "u": 1}];
   SEED.forEach(function(p,i){if(!p.id)p.id='p'+(i+1)});
 
   // ---------- shared Google Sheet sync (item by item, so two people saving at once don't overwrite each other) ----------
@@ -386,7 +460,7 @@ var KEEP=(function(){var K='thic-keep-plays.html',st={},getters=[],t=null;
   function lyraLog(){return plays.filter(function(p){return p.id==='_lyra'})[0]}
   function checkLyra(){fetch(LYRA_URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(u){LYRA=u;drawLyra()}).catch(function(){})}
   function drawLyra(){var bar=document.getElementById('lyraBar'),pane=document.getElementById('lyraPane'),log=lyraLog();
-    if(!pulled||!LYRA||!LYRA.changes||(log&&(log.applied||[]).indexOf(LYRA.id)>=0)){bar.hidden=true;if(pulled)pane.hidden=true;return}
+    if(!pulled||!LYRA||!LYRA.changes||!LYRA.changes.length||(log&&(log.applied||[]).indexOf(LYRA.id)>=0)){bar.hidden=true;if(pulled)pane.hidden=true;return}
     if(!pane.hidden)return;bar.hidden=false;bar.innerHTML='';
     bar.appendChild(el('b','','Lyra has '+LYRA.changes.length+' board updates ready'));bar.appendChild(el('span','',LYRA.title+'. Nothing changes until you apply them.'));
     bar.appendChild(btn('btn red mono','Review + apply',function(){openLyra()}))}
@@ -565,7 +639,7 @@ var KEEP=(function(){var K='thic-keep-plays.html',st={},getters=[],t=null;
   }
   var bar=TagBar(document.getElementById('projPills'),{key:'thic-plays-pins',defaults:['Data','Voice','Visual ID','Packaging'],
     tags:function(){return TAGS},brand:function(t){return BRANDS.indexOf(t)>=0},
-    groups:function(all){return [['Brands',all.filter(function(t){return BRANDS.indexOf(t)>=0})],['Topics',all.filter(function(t){return BRANDS.indexOf(t)<0})]]},onChange:function(){render()}});
+    groups:function(all){return [['Brands',all.filter(function(t){return BRANDS.indexOf(t)>=0})],['Topics',all.filter(function(t){return BRANDS.indexOf(t)<0})]]},onChange:function(){render()}});window.__pb={plays:function(){return plays},open:openPlay,people:PEOPLE,bar:bar,render:render,tags:function(){return TAGS},brands:BRANDS};
   var ws=document.getElementById('whoSel');
   [['All','Everyone']].concat(PEOPLE.map(function(p){return [p[0],label(p[0])]})).forEach(function(o){var op=el('option','',o[1]);op.value=o[0];ws.appendChild(op)});
   ws.onchange=function(){fWho=ws.value;render()};
@@ -578,8 +652,8 @@ var KEEP=(function(){var K='thic-keep-plays.html',st={},getters=[],t=null;
     return true;
   }
   /* brand colors: muted so the board stays calm */
-  var BRAND_COLORS={'Data':'#111111','Voice':'#8E2BD0','Visual ID':'#FF4D1A','Packaging':'#B7CC1F','Shade':'#5a3ec8','Phase Two':'#9A9A94'};
-  var BRAND_NAMES={'Data':'Data','Voice':'Voice','Visual ID':'Visual ID','Packaging':'Packaging','Shade':'Shade','Phase Two':'Phase Two'};
+  var BRAND_COLORS={'Data':'#111111','Voice':'#8E2BD0','Visual ID':'#FF4D1A','Packaging':'#B7CC1F','Crucible':'#5a3ec8','Phase Two':'#9A9A94'};
+  var BRAND_NAMES={'Data':'Data','Voice':'Voice','Visual ID':'Visual ID','Packaging':'Packaging','Crucible':'Crucible','Phase Two':'Phase Two'};
   function brandsOf(p){return (p.tags||[]).filter(function(t){return BRAND_COLORS[t]})}
   (function(){var leg=document.getElementById('brandLeg'),b=document.getElementById('brandBtn');if(!leg||!b)return;
     leg.appendChild(el('p','mono','Card edge = brand'));Object.keys(BRAND_COLORS).forEach(function(k){var r=el('div','');var sw=el('i','');sw.style.background=BRAND_COLORS[k];r.appendChild(sw);r.appendChild(document.createTextNode(BRAND_NAMES[k]));leg.appendChild(r)});
@@ -599,12 +673,13 @@ var KEEP=(function(){var K='thic-keep-plays.html',st={},getters=[],t=null;
     else bx.appendChild(el('div','none','Nothing else In progress with you as lead.'));f.appendChild(bx)}
   function render(){drawFocus();if(typeof drawLyra==='function')drawLyra();
     var b=document.getElementById('board');b.innerHTML='';var shown=0,open=0;
-    var waiting=plays.filter(function(p){return !p.x&&p.status==='Review'}).length;document.getElementById('apprCount').textContent=waiting;
+    var waiting=plays.filter(function(p){return !p.x&&p.status==='Review'}).length;document.getElementById('apprCount').textContent=waiting||'';
     b.style.display=apprMode?'block':'';if(apprMode){renderQueue(b);document.getElementById('count').textContent=waiting+' waiting';return}
     STATUSES.forEach(function(st){
+      if(st==='Done'&&window.__hideDone)return;
       var col=el('section','col');col.setAttribute('aria-label',st);
       var list=plays.filter(function(p){return !p.x&&p.status===st&&visible(p)});
-      var hd=el('div','colhd');hd.appendChild(el('b','mono',st==='Review'?'Ready for approval':st));hd.appendChild(el('span','',String(list.length)));col.appendChild(hd);
+      var hd=el('div','colhd');var hb=el('b','mono',(st==='Review'?'Ready for approval':st)+' / ');hb.appendChild(el('span','cn',String(list.length)));hd.appendChild(hb);if(st!=='Done'){var ab=document.createElement('button');ab.type='button';ab.className='cplus sm';ab.setAttribute('aria-label','Add a play to '+(st==='Review'?'Ready for approval':st));ab.title='Add a play here';ab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10.25"/><path d="M12 7.5v9M7.5 12h9"/></svg>';ab.onclick=function(){openPlay(null,st)};hd.appendChild(ab)}col.appendChild(hd);
       if(!list.length)col.appendChild(el('div','empty','Nothing here'));
       list.forEach(function(p){
         shown++;if(st!=='Done')open++;
@@ -641,13 +716,13 @@ var KEEP=(function(){var K='thic-keep-plays.html',st={},getters=[],t=null;
   function drawSteps(){var s=document.getElementById('steps');s.innerHTML='';STATUSES.forEach(function(st){var b=btn(st===draftStatus?'on':'',st==='Review'?'Ready for approval':st,function(){draftStatus=st;drawSteps()});b.setAttribute('aria-pressed',st===draftStatus);s.appendChild(b)})}
   function drawCorner(){var c=document.getElementById('corner');c.innerHTML='';PEOPLE.forEach(function(p){var n=p[0];var on=draftCorner.indexOf(n)!==-1;var b=btn(on?'on':'',label(n),function(){if(on)draftCorner=draftCorner.filter(function(x){return x!==n});else draftCorner.push(n);drawCorner()});b.setAttribute('aria-pressed',on);c.appendChild(b)})}
   window.thicOpenStep=function(id){var p=plays.filter(function(x){return x.id===id&&!x.x})[0];if(!p)return false;openPlay(p);return true};
-  function openPlay(p){
+  function openPlay(p,st0){
     lastFocus=document.activeElement;current=p;
     document.getElementById('pproj').textContent=p?(p.tags.join(' · ')||'No tags'):'New play';
     document.getElementById('ptitle').textContent=p?p.title:'Add a play';
     form.title.value=p?p.title:'';draftTags=p?p.tags.slice():bar.selected();leadSel.value=p?p.lead:'';
     form.date.value=p?p.date:'';form.link.value=p?p.link:'';form.notes.value=p?p.notes:'';
-    draftCorner=p?p.corner.slice():[];draftStatus=p?p.status:'Up next';
+    draftCorner=p?p.corner.slice():[];draftStatus=p?p.status:(st0||'Up next');
     document.getElementById('removeBtn').style.display=p?'':'none';
     lastStatus=p?p.status:null;drawSteps();drawCorner();drawTags();drawAp();drawTop();drawAg();
     drawer.classList.add('on');scrim.classList.add('on');drawer.setAttribute('aria-hidden','false');
@@ -835,7 +910,7 @@ var KEEP=(function(){var K='thic-keep-plays.html',st={},getters=[],t=null;
 </script>
 <script>
 /* hover tips: say what each tool does */
-(function(){var T=[["#dzBtn", "Drop Zone: drop text or audio notes. They get sorted into the strategy board automatically, and you approve what lands."], ["#newBtn", "Add a new step or idea to the board.", 1], ["#apprBtn", "Everything waiting for an approval."], ["#openOnly", "Hide finished steps."], ["#brandBtn", "What each colored edge means."], ["#mic", "Record a voice note, up to 5 minutes."], ["#dzSend", "Sort this note into suggested cards for you to approve."], ["#topBtn", "Make this your number one."]];
+(function(){var T=[["#dzBtn", "Drop Zone: drop text or audio notes. They get sorted into the strategy board automatically, and you approve what lands."], ["#newBtn", "Add a new step or idea to the board.", 1], ["#mic", "Record a voice note, up to 5 minutes."], ["#dzSend", "Sort this note into suggested cards for you to approve."], ["#topBtn", "Make this your number one."]];
 function go(){T.forEach(function(t){Array.prototype.forEach.call(document.querySelectorAll(t[0]),function(b){if(b.getAttribute('data-tip')===t[1])return;b.setAttribute('data-tip',t[1]);b.classList.add('tipd');if(getComputedStyle(b).position==='static')b.style.position='relative';if(t[2])b.classList.add('tipl')})})}
 go();var q=null;new MutationObserver(function(){clearTimeout(q);q=setTimeout(go,120)}).observe(document.body,{childList:true,subtree:true})})();
 </script>
@@ -949,6 +1024,49 @@ go();var q=null;new MutationObserver(function(){clearTimeout(q);q=setTimeout(go,
   var q=null;function soon(){clearTimeout(q);q=setTimeout(function(){mark(document.body)},80)}
   if(document.readyState!=='loading')soon();else document.addEventListener('DOMContentLoaded',soon);
   try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(ms[i].addedNodes.length||ms[i].type==='characterData'){soon();return}}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true})}catch(e){}})();
+</script>
+<script>
+(function(){var b=document.getElementById('fBtn'),p=document.getElementById('fPop'),n=document.getElementById('fN');if(!b||!p)return;
+  function set(o){p.hidden=!o;b.setAttribute('aria-expanded',String(o))}
+  b.onclick=function(e){e.stopPropagation();set(p.hidden)};
+  document.addEventListener('click',function(e){if(!p.hidden&&!p.contains(e.target)&&e.target.isConnected)set(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
+  function cnt(){var k=0,w=document.getElementById('whoSel'),a=document.getElementById('apprBtn'),o=document.getElementById('openOnly');
+    if(w&&w.value&&w.value!=='All')k++;if(a&&(a.classList.contains('on')||a.getAttribute('aria-pressed')==='true'))k++;if(o&&o.classList.contains('on'))k++;
+    n.hidden=!k;n.textContent=k}
+  p.addEventListener('click',function(){setTimeout(cnt,0)});p.addEventListener('change',function(){setTimeout(cnt,0)});setTimeout(cnt,300)})();
+</script>
+<script>[].forEach.call(document.querySelectorAll('.vsw [data-go]'),function(b){b.onclick=function(){var k=b.getAttribute('data-go');try{if(parent&&parent.suplayOpenSection){parent.suplayOpenSection(k);return}}catch(e){}}})</script>
+<script>
+(function(){var FSW={'Data':'#111111','Voice':'#8E2BD0','Visual ID':'#FF4D1A','Packaging':'#B7CC1F','Crucible':'#5a3ec8','Phase Two':'#9A9A94'};var P=window.__pb,box=document.getElementById('fCats'),b=document.getElementById('fBtn'),n=document.getElementById('fN');if(!P||!box||!b)return;
+  var sum=document.createElement('span');sum.className='fsum';b.parentNode.parentNode.insertBefore(sum,b.parentNode.nextSibling);
+  function draw(){var all=P.tags(),sel=P.bar.selected();box.innerHTML='';
+    [['Brands',all.filter(function(t){return P.brands.indexOf(t)>=0})],['Topics',all.filter(function(t){return P.brands.indexOf(t)<0})]].forEach(function(g){if(!g[1].length)return;
+      var gb=document.createElement('div');gb.className='gcol';box.appendChild(gb);var h=document.createElement('div');h.className='grp';h.textContent=g[0];gb.appendChild(h);
+      g[1].forEach(function(t){var l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=sel.indexOf(t)>=0;
+        c.onchange=function(){var s=P.bar.selected(),i=s.indexOf(t);if(i>=0)s.splice(i,1);else s.push(t);P.bar.set(s);P.render();upd()};
+        l.appendChild(c);if(FSW[t]){var sw=document.createElement('i');sw.className='fsw';sw.style.background=FSW[t];l.appendChild(sw)}l.appendChild(document.createTextNode(t));gb.appendChild(l)})})}
+  function upd(){var parts=P.bar.selected().slice(),w=document.getElementById('whoSel'),a=document.getElementById('apprBtn'),o=document.getElementById('openOnly');
+    if(w&&w.value&&w.value!=='All')parts.push(w.options[w.selectedIndex].text);if(a&&a.classList.contains('on'))parts.push('Approvals');if(o&&o.classList.contains('on'))parts.push('Unassigned');if(window.__hideDone)parts.push('Hide finished');
+    n.hidden=!parts.length;n.textContent=parts.length;sum.textContent=parts.length?'Showing: '+parts.join(', '):''}
+  b.addEventListener('click',function(){setTimeout(function(){draw();upd()},0)});
+  document.getElementById('fPop').addEventListener('click',function(){setTimeout(upd,0)});document.getElementById('fPop').addEventListener('change',function(){setTimeout(upd,0)});
+  document.getElementById('fClear').onclick=function(){P.bar.set([]);var w=document.getElementById('whoSel');if(w&&w.value!=='All'){w.value='All';w.dispatchEvent(new Event('change'))}
+    ['apprBtn','openOnly','hideDone'].forEach(function(id){var x=document.getElementById(id);if(x&&x.classList.contains('on'))x.click()});P.render();draw();upd()};
+  setTimeout(function(){draw();upd()},400)})();
+</script>
+<script>
+(function(){var P=window.__pb,b=document.getElementById('starBtn'),pop=document.getElementById('starPop'),list=document.getElementById('starList');if(!P||!b)return;
+  function names(){var n=P.people.map(function(x){return x[0]});P.plays().forEach(function(p){(p.top1||[]).forEach(function(x){if(n.indexOf(x)<0)n.push(x)})});return n}
+  function draw(){list.innerHTML='';names().forEach(function(n){var one=P.plays().filter(function(p){return !p.x&&p.status!=='Done'&&(p.top1||[]).indexOf(n)>=0})[0];
+    var r=document.createElement('button');r.type='button';r.className='row'+(one?'':' none');var s=document.createElement('small');s.textContent=n+'’s #1';var t=document.createElement('b');t.textContent=one?one.title:'No #1 yet';r.appendChild(s);r.appendChild(t);
+    if(one)r.onclick=function(){set(false);P.open(one)};list.appendChild(r)})}
+  function set(o){pop.hidden=!o;b.setAttribute('aria-expanded',String(o))}
+  b.onclick=function(e){e.stopPropagation();if(pop.hidden){draw();set(true);var f=document.getElementById('fPop');if(f&&!f.hidden)document.getElementById('fBtn').click()}else set(false)};
+  document.addEventListener('click',function(e){if(!pop.hidden&&!pop.contains(e.target))set(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
+  var hd=document.getElementById('hideDone');if(hd)hd.onclick=function(){window.__hideDone=!window.__hideDone;hd.classList.toggle('on',!!window.__hideDone);P.render()};
+})();
 </script>
 </body>
 </html>
