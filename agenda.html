@@ -824,7 +824,7 @@ window.THIC_DATES=(function(){
     function b(t,cls,fn){var x=document.createElement('button');x.type='button';x.textContent=t;if(cls)x.className=cls;x.onclick=fn;tb.appendChild(x);return x}
     if(opts.calendarLink)b('Open the calendar','',opts.calendarLink);
     var ok=b(isJona?'Chef Beeta approves this one':'Approve these dates','go',function(){ok.disabled=true;ok.textContent='Saving…';send('approved').then(function(r){if(!r||!r.ok)throw 0;c.innerHTML='<div class="tk">Done</div><h3>Dates approved</h3><p>'+fmt(r.when)+'. Thank you. You can still ask me anything on our calls.</p>';setTimeout(load,1500);try{window.parent&&window.parent.suplayHudRefresh&&window.parent.suplayHudRefresh()}catch(e){}}).catch(function(){ok.disabled=false;ok.textContent='Try again'})});
-    if(isJona)ok.disabled=true;
+    
     b('I have a question','',function(){tb.style.display='none';var w=document.createElement('div');w.innerHTML='<textarea placeholder="What doesn’t work, or what do you want to ask?"></textarea><div class="tb"></div>';c.appendChild(w);var ta=w.querySelector('textarea'),t2=w.querySelector('.tb');ta.focus();
       var sb=document.createElement('button');sb.type='button';sb.className='go';sb.textContent='Send to Jona';t2.appendChild(sb);
       var cb=document.createElement('button');cb.type='button';cb.textContent='Cancel';t2.appendChild(cb);cb.onclick=function(){w.remove();tb.style.display=''};
