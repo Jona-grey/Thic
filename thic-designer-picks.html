@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>thic. · Designer picks</title><style>:root{--ink:#111;--mut:#7a7a76;--line:#e6e6e2;--acc:#FF4D1A;--cream:#F6F3EE}
 *{box-sizing:border-box}html,body{margin:0}body{background:#fff;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
-.w{max-width:980px;margin:0 auto;padding:40px 28px 80px}
+.w{max-width:1280px;margin:0 auto;padding:40px 28px 80px}
 .k{display:block;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
 .top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:14px}
 .logo{font:900 34px/1 Inter,system-ui,sans-serif;letter-spacing:-.02em}
@@ -30,8 +30,8 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:700}
 .ph{display:flex;justify-content:space-between;gap:16px;align-items:baseline;flex-wrap:wrap}
 .ph h2{font-size:30px;margin:6px 0 2px}
 .by{font-size:14px;color:var(--mut)}.by a{color:var(--ink)}
-.shots{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:auto auto;gap:8px;margin:18px 0}
-.shots figure{margin:0;position:relative;background:var(--cream)}.shots figure:first-child{grid-row:span 2}
+.shots{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:8px;margin:18px 0}
+.shots figure{margin:0;position:relative;background:var(--cream)}.shots figure:first-child{grid-column:span 2}
 .shots img{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:4/3}
 .shots figcaption{position:absolute;left:8px;bottom:8px;background:#111;color:#fff;font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;padding:4px 7px}
 .notes{display:grid;grid-template-columns:1fr 1fr;gap:16px}.notes ul{margin:8px 0 0;padding-left:18px}.notes li{margin:4px 0;font-size:15px}
@@ -39,15 +39,20 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:700}
 .vote{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
 .vote button{font:700 12px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:12px 18px;cursor:pointer}
 .vote button.on{background:var(--ink);color:#fff}.vote button.on[data-v=yes]{background:var(--acc);border-color:var(--acc)}
-.shots.tall{grid-template-columns:repeat(5,1fr);grid-template-rows:auto}.shots.tall figure:first-child{grid-row:auto}.shots.tall img{aspect-ratio:9/16}
+.shots.tall{grid-template-columns:repeat(3,1fr);grid-template-rows:auto}.shots.tall figure:first-child{grid-column:auto}.shots.tall img{aspect-ratio:9/16}
 @media(max-width:720px){.shots.tall{grid-template-columns:repeat(3,1fr)}.shots.tall figure:first-child{grid-column:auto}}
 .top1{display:inline-block;background:var(--acc);color:#fff;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;padding:5px 9px;margin-bottom:8px}
-.vids{columns:3;column-gap:8px;margin:10px 0 8px}.vids figure{margin:0 0 10px;break-inside:avoid}.vids.one{columns:1;max-width:720px}.vf{position:relative;background:#111;overflow:hidden}.vf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vids figcaption,.gifw figcaption{font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
+.vids{columns:2;column-gap:8px;margin:10px 0 8px}.vids figure{margin:0 0 10px;break-inside:avoid}.vids.one{columns:1;max-width:720px}.vf{position:relative;background:#111;overflow:hidden}.vf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vids figcaption,.gifw figcaption{font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
 .gifw{margin:18px 0}.gifw img{width:100%;display:block}
 @media(max-width:720px){.vids{columns:2}}
 .tally{margin-top:40px;border:2px solid var(--ink);padding:16px;font-size:15px}
 @media(max-width:720px){.shots{grid-template-columns:1fr 1fr}.shots figure:first-child{grid-column:span 2;grid-row:auto}.notes{grid-template-columns:1fr}}
-</style></head><body><style id="backbar">.bk{position:sticky;top:0;z-index:50;background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 18px;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase}.bk a{color:#fff;text-decoration:none;cursor:pointer}.bk a:hover{color:#FF4D1A}@media print{.bk{display:none}}</style><div class="bk"><a id="bkb">← Back to your dashboard</a><span>thic.</span></div><script>document.getElementById('bkb').onclick=function(e){e.preventDefault();try{if(window.opener&&!window.opener.closed){window.opener.focus();window.close();return}}catch(x){}location.href='https://www.pdfprojects.com/thic'}</script><div class="w">
+</style><style>.shots img,.gifw img{cursor:zoom-in}.vf{cursor:zoom-in}.vf:after{content:'';position:absolute;inset:0}
+#lb{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center}#lb.on{display:flex}
+#lb img{max-width:96vw;max-height:92vh;object-fit:contain}#lb .lv{width:min(96vw,calc(90vh*var(--r)));aspect-ratio:var(--r);position:relative}#lb .lv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#lb .x{position:absolute;top:14px;right:18px;color:#fff;font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.14em;background:none;border:2px solid #fff;padding:8px 14px;cursor:pointer}
+#lb .nv{position:absolute;top:50%;transform:translateY(-50%);color:#fff;background:none;border:0;font-size:44px;cursor:pointer;padding:20px}#lb .pv{left:6px}#lb .nx{right:6px}
+#lb .cap{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#fff;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase}</style></head><body><style id="backbar">.bk{position:sticky;top:0;z-index:50;background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 18px;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase}.bk a{color:#fff;text-decoration:none;cursor:pointer}.bk a:hover{color:#FF4D1A}@media print{.bk{display:none}}</style><div class="bk"><a id="bkb">← Back to your dashboard</a><span>thic.</span></div><script>document.getElementById('bkb').onclick=function(e){e.preventDefault();try{if(window.opener&&!window.opener.closed){window.opener.focus();window.close();return}}catch(x){}location.href='https://www.pdfprojects.com/thic'}</script><div class="w">
 <div class="top"><span class="logo">thic.</span><span class="k">Designer picks · Dec 2026</span></div>
 <h1>Designer picks.</h1>
 <p class="lede">Work from other brands that points the right way for thic. None of it gets copied. For each one, tell us yes or no, or that you need more time with it.</p>
@@ -95,11 +100,23 @@ var PICKS=[
 var IMG='https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/';
 var K='thic-picks',S={};try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
 var L={yes:'Yes',no:'No',time:'Need more time'};
-function draw(){document.getElementById('picks').innerHTML=PICKS.map(function(p,n){return '<div class="pick" id="'+p.id+'"><div class="ph"><div>'+(p.top?'<span class="top1">Jona’s number one pick</span><br>':'')+'<span class="k">'+String(n+1).padStart(2,'0')+' · '+p.area+'</span><h2>'+p.title+'</h2><div class="by">'+p.what+' · by '+p.by+' · <a href="'+p.url+'" target="_blank" rel="noopener">See the full project ↗</a></div></div></div>'+
+function draw(){document.getElementById('picks').innerHTML=PICKS.map(function(p,n){return '<div class="pick" id="'+p.id+'"><div class="ph"><div>'+(p.top?'<span class="top1">Jona’s number one pick</span><br>':'')+'<span class="k">'+String(n+1).padStart(2,'0')+' · '+p.area+'</span><h2>'+p.title+'</h2><div class="by">'+p.what+' · by '+p.by+'</div></div></div>'+
  (p.vids?'<span class="k" style="margin-top:18px">In motion</span><div class="vids'+(p.vids.length===1?' one':'')+'">'+p.vids.map(function(v){return '<figure><div class="vf" style="aspect-ratio:'+v[2]+'"><iframe src="https://player.vimeo.com/video/'+v[0]+'?background=1&autopause=0&muted=1&loop=1" allow="autoplay; fullscreen" loading="lazy" title="'+v[1]+'"></iframe></div><figcaption>'+v[1]+'</figcaption></figure>'}).join('')+'</div>':'')+(p.gif?'<div class="gifw"><img loading="lazy" src="https://mir-s3-cdn-cf.behance.net/project_modules/'+p.gif[0]+'" alt="'+p.gif[1]+'"><figcaption>'+p.gif[1]+'</figcaption></div>':'')+'<div class="shots'+(p.tall?' tall':'')+'">'+p.imgs.map(function(m){return '<figure><img loading="lazy" src="'+IMG+m[0]+'" alt="'+m[1]+'"><figcaption>'+m[1]+'</figcaption></figure>'}).join('')+'</div>'+
  '<div class="notes"><div><span class="k">What to notice</span><ul>'+p.notes.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div><div class="take"><span class="k">What thic could take from it</span><p style="margin:8px 0 0">'+p.take+'</p></div></div>'+
  '<div class="vote">'+['yes','no','time'].map(function(v){return '<button data-p="'+p.id+'" data-v="'+v+'" class="'+(S[p.id]===v?'on':'')+'">'+L[v]+'</button>'}).join('')+'</div></div>'}).join('');tally()}
 function tally(){var c={yes:0,no:0,time:0},o=0;PICKS.forEach(function(p){if(S[p.id])c[S[p.id]]++;else o++});document.getElementById('tally').innerHTML='<b>So far:</b> '+c.yes+' yes · '+c.no+' no · '+c.time+' need more time · '+o+' still open'}
 document.addEventListener('click',function(e){var b=e.target.closest('.vote button');if(!b)return;var p=b.dataset.p;S[p]=S[p]===b.dataset.v?undefined:b.dataset.v;try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}draw()});
 draw();
-</script></body></html>
+</script><div id="lb"><button class="x" id="lbx">Close ✕</button><button class="nv pv" id="lbp">‹</button><div id="lbin"></div><button class="nv nx" id="lbn">›</button><div class="cap" id="lbc"></div></div>
+<script>(function(){var lb=document.getElementById('lb'),inn=document.getElementById('lbin'),cap=document.getElementById('lbc'),items=[],i=0;
+function show(){var it=items[i];if(!it)return;cap.textContent=it.c+' · '+(i+1)+' of '+items.length;
+ if(it.v){inn.innerHTML='<div class="lv" style="--r:'+it.r+'"><iframe src="https://player.vimeo.com/video/'+it.v+'?autoplay=1&muted=1&loop=1&title=0&byline=0&portrait=0" allow="autoplay; fullscreen" allowfullscreen></iframe></div>'}
+ else inn.innerHTML='<img src="'+it.s+'" alt="">'}
+function close(){lb.classList.remove('on');inn.innerHTML=''}
+document.addEventListener('click',function(e){var pick=e.target.closest('.pick');if(!pick)return;var el=e.target.closest('.vf, .shots img, .gifw img');if(!el)return;
+ items=[];pick.querySelectorAll('.vf, .shots img, .gifw img').forEach(function(x){if(x.classList.contains('vf')){var f=x.querySelector('iframe'),m=/video\/(\d+)/.exec(f.src);items.push({v:m&&m[1],r:x.style.aspectRatio||1.5,c:f.title})}else items.push({s:x.src,c:x.alt||''})});
+ var all=pick.querySelectorAll('.vf, .shots img, .gifw img');i=[].indexOf.call(all,el);lb.classList.add('on');show()});
+document.getElementById('lbx').onclick=close;lb.onclick=function(e){if(e.target===lb)close()};
+document.getElementById('lbn').onclick=function(){i=(i+1)%items.length;show()};document.getElementById('lbp').onclick=function(){i=(i-1+items.length)%items.length;show()};
+document.addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')document.getElementById('lbn').click();if(e.key==='ArrowLeft')document.getElementById('lbp').click()});
+})();</script></body></html>
