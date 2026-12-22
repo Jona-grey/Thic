@@ -88,7 +88,7 @@
   .body{border-top:1px solid var(--line);padding:14px 16px 16px 54px;background:var(--soft)}
   .body[hidden]{display:none}
   .notes{white-space:pre-wrap;font-size:14px;line-height:1.55;margin:0 0 10px;overflow-wrap:anywhere}
-  .notes a{color:var(--ink)}
+  .notes a{color:var(--ink)}.notes a.olink{display:inline-block;border:1.5px solid var(--ink);padding:3px 10px;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;margin-left:4px}.notes a.olink:hover{background:var(--ink);color:#fff}
   .none{color:var(--muted);font-size:13px;font-style:italic;margin:0 0 10px}
   .added{margin:0 0 10px;padding:0;list-style:none}
   .added li{font-size:14px;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -507,7 +507,7 @@ var KEEP=(function(){var K='thic-keep-agenda.html',st={},getters=[],t=null;
 
   /* ---------- render ---------- */
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function linkify(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,function(u){return '<a href="'+u+'" target="_blank" rel="noopener">'+(u.length>60?u.slice(0,57)+'…':u)+'</a>'})}
+  function linkify(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,function(u){if(/pdfprojects\.com\/thic\?doc=/.test(u))return '<a class="olink" href="'+u+'" target="_blank" rel="noopener">Open \u2197</a>';return '<a href="'+u+'" target="_blank" rel="noopener">'+(u.length>60?u.slice(0,57)+'…':u)+'</a>'})}
   function picker(){var p=$('pick'),m=meeting();p.innerHTML='';
     var L=live(),up=L.filter(function(x){return !x.closed}).sort(function(a,b){return (a.date+a.start).localeCompare(b.date+b.start)}),past=L.filter(function(x){return x.closed}).sort(function(a,b){return (b.date+b.start).localeCompare(a.date+a.start)});
     function opt(x,parent){var o=document.createElement('option');o.value=x.id;o.textContent=(x.run&&x.run.endedAt?'✓ ':'')+dateLabel(x)+' · '+nameOf(x);if(m&&x.id===m.id)o.selected=true;parent.appendChild(o)}
