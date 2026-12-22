@@ -39,7 +39,7 @@ ul.up li em{font-style:normal;color:var(--muted);font-size:12px}ul.up li.ok em{c
 <script>
 (function(){
 var SYNC_URL='https://script.google.com/macros/s/AKfycbxxSk5ChY_2IOwKLvHsR5dAWggNEzihitlkmk6qtbLzAjQ3NU7S0I8xSpT4mXGAJygl9A/exec',SYNC_KEY='thick-phase-one';
-var KIND='documents',ITEMS=[{"id": "loi", "t": "Signed Letter of Intent", "note": "Our agreement, signed Dec 2026.", "when": "Signed", "url": "https://www.dropbox.com/scl/fi/rjwwzi2rzcoxh9op8jhbm/Complete_with_Docusign_THIC_Letter_of_Intent.pdf?rlkey=p8ak5ibwadcdso33mehslitpp&st=g4wto3m7&dl=1", "ready": "Signed Dec 2026. Tap to download.", "btn": "Download"}, {"id": "codex", "t": "Your Crucible: Archetype Identity Codex", "note": "Your archetypes on one page.", "when": "After Dec 15", "play": "t06"}, {"id": "brief", "t": "One-page brief", "note": "What we are building and why.", "when": "After Dec 15", "play": "t07"}, {"id": "shade", "t": "Your full Crucible", "note": "Delivered in parts after Phase One.", "when": "After Phase One", "play": "t21"}];
+var KIND='documents',ITEMS=[{"id": "loi", "t": "Signed Letter of Intent", "note": "Our agreement, signed Dec 2026.", "when": "Signed", "url": "https://www.dropbox.com/scl/fi/rjwwzi2rzcoxh9op8jhbm/Complete_with_Docusign_THIC_Letter_of_Intent.pdf?rlkey=p8ak5ibwadcdso33mehslitpp&st=g4wto3m7&dl=1", "ready": "Signed Dec 2026. Tap to download.", "btn": "Download"}, {"id": "codex", "t": "Your Crucible: Archetype Identity Codex", "note": "Your archetypes on one page.", "when": "After Dec 15", "play": "t06"}, {"id": "brief", "t": "One-page brief", "note": "What we are building and why.", "when": "After Dec 15", "play": "t07", "doc": "thic-brief.html", "ready": "Ready for you. Tap Open."}, {"id": "cafe", "t": "BeetzEats caf\u00e9 and logo notes", "note": "My take on your mockup.", "when": "Dec 22", "doc": "beetzeats-cafe-notes.html", "ready": "Ready for you. Tap Open."}, {"id": "logosearch", "t": "BeetzEats logo search", "note": "Who already uses the two-stripe mark.", "when": "Dec 22", "doc": "beetzeats-logo-search.html", "ready": "Ready for you. Tap Open."}, {"id": "shade", "t": "Your full Crucible", "note": "Delivered in parts after Phase One.", "when": "After Phase One", "play": "t21"}];
 var main=document.getElementById('main');
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 if(KIND==='uploads'){
@@ -53,9 +53,12 @@ if(KIND==='uploads'){
   ['dragleave','drop'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove('hov')})});
   drop.addEventListener('drop',function(e){send(e.dataTransfer.files)});
   return}
-function draw(urls){main.innerHTML=ITEMS.map(function(it){var u=urls[it.id]||it.url||'';
+function openDoc(name){var w=window.open('','_blank');if(w){try{w.document.write('<p style="font:14px system-ui;padding:24px">Opening…</p>')}catch(e){}}
+  fetch('https://raw.githubusercontent.com/Jona-grey/thic/main/'+encodeURIComponent(name)+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){if(!w)return;w.document.open();w.document.write(h);w.document.close()}).catch(function(){if(w)try{w.document.body.innerHTML='<p style="font:14px system-ui;padding:24px">Couldn’t open this right now. Try again in a minute.</p>'}catch(e){}})}
+main.addEventListener('click',function(e){var a=e.target.closest('[data-doc]');if(!a)return;e.preventDefault();openDoc(a.getAttribute('data-doc'))});
+function draw(urls){main.innerHTML=ITEMS.map(function(it){var u=urls[it.id]||it.url||(it.doc?'#doc':'');
   return '<div class="row'+(u?' on':'')+'"><div class="ic" aria-hidden="true">'+(u?'↓':'•')+'</div><div class="tx"><b>'+esc(it.t)+'</b><span>'+esc(u?(it.ready||it.note):it.note)+'</span></div>'+
-    (u?'<a class="go mono" href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(it.btn||'Open')+'</a>':'<span class="lock mono">'+esc(it.when||'Soon')+'</span>')+'</div>'}).join('')}
+    (u?(it.doc&&!urls[it.id]&&!it.url?'<a class="go mono" href="#" data-doc="'+esc(it.doc)+'">Open</a>':'<a class="go mono" href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(it.btn||'Open')+'</a>'):'<span class="lock mono">'+esc(it.when||'Soon')+'</span>')+'</div>'}).join('')}
 draw({});
 function get(n){return fetch(SYNC_URL+'?key='+SYNC_KEY+'&action=board&name='+n+'&t='+Date.now()).then(function(r){return r.json()}).then(function(d){return d&&d.ok&&d.data?JSON.parse(d.data):null}).catch(function(){return null})}
 Promise.all([get('files'),get('plays')]).then(function(r){var urls=r[0]||{},plays=r[1]||[];

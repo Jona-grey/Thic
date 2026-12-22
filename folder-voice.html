@@ -39,7 +39,7 @@ ul.up li em{font-style:normal;color:var(--muted);font-size:12px}ul.up li.ok em{c
 <script>
 (function(){
 var SYNC_URL='https://script.google.com/macros/s/AKfycbxxSk5ChY_2IOwKLvHsR5dAWggNEzihitlkmk6qtbLzAjQ3NU7S0I8xSpT4mXGAJygl9A/exec',SYNC_KEY='thick-phase-one';
-var KIND='voice',ITEMS=[{"id": "voice1", "t": "Voice and tone guide: first look", "note": "With your short story.", "when": "Dec 17", "play": "t08"}, {"id": "voice2", "t": "Voice and tone guide: final", "note": "The one we write everything from.", "when": "Dec 22", "play": "t09"}, {"id": "names", "t": "Product names", "note": "Research first, your call.", "when": "January", "play": "t11"}, {"id": "taglines", "t": "Taglines", "note": "", "when": "January", "play": "t11"}, {"id": "about", "t": "About section", "note": "", "when": "January", "play": "t11"}];
+var KIND='voice',ITEMS=[{"id": "voice1", "t": "Voice and tone guide: first look", "note": "With your short story.", "when": "Dec 17", "play": "t08", "doc": "thic-voice-first-look.html", "ready": "Ready for you. Tap Open."}, {"id": "voice2", "t": "Voice and tone guide: final", "note": "The one we write everything from.", "when": "Dec 22", "play": "t09"}, {"id": "names", "t": "Product names", "note": "Research first, your call.", "when": "January", "play": "t11"}, {"id": "taglines", "t": "Taglines", "note": "", "when": "January", "play": "t11"}, {"id": "about", "t": "About section", "note": "", "when": "January", "play": "t11"}];
 var main=document.getElementById('main');
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 if(KIND==='uploads'){
@@ -53,9 +53,12 @@ if(KIND==='uploads'){
   ['dragleave','drop'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove('hov')})});
   drop.addEventListener('drop',function(e){send(e.dataTransfer.files)});
   return}
-function draw(urls){main.innerHTML=ITEMS.map(function(it){var u=urls[it.id]||it.url||'';
+function openDoc(name){var w=window.open('','_blank');if(w){try{w.document.write('<p style="font:14px system-ui;padding:24px">Opening…</p>')}catch(e){}}
+  fetch('https://raw.githubusercontent.com/Jona-grey/thic/main/'+encodeURIComponent(name)+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){if(!w)return;w.document.open();w.document.write(h);w.document.close()}).catch(function(){if(w)try{w.document.body.innerHTML='<p style="font:14px system-ui;padding:24px">Couldn’t open this right now. Try again in a minute.</p>'}catch(e){}})}
+main.addEventListener('click',function(e){var a=e.target.closest('[data-doc]');if(!a)return;e.preventDefault();openDoc(a.getAttribute('data-doc'))});
+function draw(urls){main.innerHTML=ITEMS.map(function(it){var u=urls[it.id]||it.url||(it.doc?'#doc':'');
   return '<div class="row'+(u?' on':'')+'"><div class="ic" aria-hidden="true">'+(u?'↓':'•')+'</div><div class="tx"><b>'+esc(it.t)+'</b><span>'+esc(u?(it.ready||it.note):it.note)+'</span></div>'+
-    (u?'<a class="go mono" href="'+esc(u)+'" target="_blank" rel="noopener">Open</a>':'<span class="lock mono">'+esc(it.when||'Soon')+'</span>')+'</div>'}).join('')}
+    (u?(it.doc&&!urls[it.id]&&!it.url?'<a class="go mono" href="#" data-doc="'+esc(it.doc)+'">Open</a>':'<a class="go mono" href="'+esc(u)+'" target="_blank" rel="noopener">Open</a>'):'<span class="lock mono">'+esc(it.when||'Soon')+'</span>')+'</div>'}).join('')}
 draw({});
 function get(n){return fetch(SYNC_URL+'?key='+SYNC_KEY+'&action=board&name='+n+'&t='+Date.now()).then(function(r){return r.json()}).then(function(d){return d&&d.ok&&d.data?JSON.parse(d.data):null}).catch(function(){return null})}
 Promise.all([get('files'),get('plays')]).then(function(r){var urls=r[0]||{},plays=r[1]||[];
