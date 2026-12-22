@@ -711,7 +711,8 @@ const TIPS={"outsourced": "Add something you hand off", "moveMore": "Add somethi
 new MutationObserver(()=>{const q=curQ();if(!q)return;document.querySelectorAll('#stage #plus,#stage #add,#stage #addl').forEach(b=>{if(b.dataset.tip)return;b.dataset.tip=TIPS[q.id]||'Add your own';b.classList.add('tipd')})}).observe(document.getElementById('stage'),{childList:true,subtree:true});
 /* views: 'welcome' | 'resume' | 'break' | 'find' | number (index into SEQ) */
 $('steps').removeAttribute('aria-hidden');$('steps').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b||view==='welcome')return;const k=+b.dataset.sec,i=SEQ.findIndex(x=>x.k==='intro'&&x.s===k);if(i<0)return;if(rec)rec.stop();if(view==='break')stopTimer();view=i;render();window.scrollTo(0,0)});
-let view=ADMIN?'admin':(cur?'resume':'welcome');
+function qDone(){try{if(localStorage.getItem(SK()+'-done')==='1')return true}catch(e){}return cur>=SEQ.length-1}
+let view=ADMIN?'admin':(qDone()?'find':(cur?'resume':'welcome'));   /* Dec 22: once she has finished, open straight to the summary with her open questions */
 /* Dec 10: one-tap restore. A link ending in #thicr=... carries her saved answers (packed) from Jona's text; nothing is read from the server. */
 ;(function(){var h='',w=window;try{if(parent&&parent!==window&&parent.location.hash){h=parent.location.hash;w=parent}}catch(e){}if(!h)h=location.hash;
   var m=/[#&]thicr=([A-Za-z0-9_-]+)/.exec(h||'');if(!m||ADMIN||DEMO||TEAM||typeof DecompressionStream==='undefined')return;
@@ -1242,7 +1243,7 @@ function go(){
   if(q&&q.t==='swipe'&&!A[q.id+'_res']){set(q.id+'_res',1);render();window.scrollTo({top:0,behavior:'smooth'});return}
   if(rec)rec.stop();
   if(fixing&&typeof view==='number'){const j=nextOpen();if(j<0){setFix(false);view='find';render();window.scrollTo(0,0);send(true,true);toast('All caught up. Sent to Jona.');return}view=SEQ.findIndex(x=>x.k==='q'&&x.i===j);render();window.scrollTo(0,0);return}
-  if(view===SEQ.length-1){view='thanks';render();window.scrollTo(0,0);send(true,true);return}
+  if(view===SEQ.length-1){try{localStorage.setItem(SK()+'-done','1')}catch(e){}view='thanks';render();window.scrollTo(0,0);send(true,true);return}
   cur=view+1;store();
   const nx=SEQ[cur];const seen=Array.isArray(lastBreak)?lastBreak:[];
   if(q&&nx&&nx.k==='intro'&&!(BREAK_AFTER.includes(q.s)&&!seen.includes(q.s)))send(true);
