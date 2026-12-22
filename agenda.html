@@ -507,7 +507,7 @@ var KEEP=(function(){var K='thic-keep-agenda.html',st={},getters=[],t=null;
 
   /* ---------- render ---------- */
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function linkify(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,function(u){if(/pdfprojects\.com\/thic\?doc=/.test(u))return '<a class="olink" href="'+u+'" target="_blank" rel="noopener">Open \u2197</a>';return '<a href="'+u+'" target="_blank" rel="noopener">'+(u.length>60?u.slice(0,57)+'…':u)+'</a>'})}
+  function linkify(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,function(u){if(/pdfprojects\.com\/thic\?doc=/.test(u))return '<a class="olink" href="'+u+'" target="_blank" rel="noopener">Open \u2197</a>';return '<a href="'+u+'" target="_blank" rel="noopener">'+(u.length>60&&!/pdfprojects\.com/.test(u)?u.slice(0,57)+'…':u)+'</a>'})}
   function picker(){var p=$('pick'),m=meeting();p.innerHTML='';
     var L=live(),up=L.filter(function(x){return !x.closed}).sort(function(a,b){return (a.date+a.start).localeCompare(b.date+b.start)}),past=L.filter(function(x){return x.closed}).sort(function(a,b){return (b.date+b.start).localeCompare(a.date+a.start)});
     function opt(x,parent){var o=document.createElement('option');o.value=x.id;o.textContent=(x.run&&x.run.endedAt?'✓ ':'')+dateLabel(x)+' · '+nameOf(x);if(m&&x.id===m.id)o.selected=true;parent.appendChild(o)}
