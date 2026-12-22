@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>thic. · Designer picks</title><style>:root{--ink:#111;--mut:#7a7a76;--line:#e6e6e2;--acc:#FF4D1A;--cream:#F6F3EE}
+*{box-sizing:border-box}html,body{margin:0}body{background:#fff;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:980px;margin:0 auto;padding:40px 28px 80px}
+.k{display:block;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.logo{font:900 34px/1 Inter,system-ui,sans-serif;letter-spacing:-.02em}
+h1{font:900 clamp(40px,6vw,72px)/.95 Inter,system-ui,sans-serif;letter-spacing:-.03em;margin:34px 0 10px}
+h2{font:800 22px/1.2 Inter,system-ui,sans-serif;margin:0 0 8px}
+.lede{font-size:20px;line-height:1.45;max-width:760px;margin:0}
+.sec{margin-top:44px}.sec>.k{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:16px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.card{border:1.5px solid var(--ink);padding:16px}.card p{margin:6px 0 0;font-size:14.5px}
+.q{font-size:18px;font-weight:600}.mut{color:var(--mut)}
+.pill{display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px;margin:0 6px 8px 0;font-weight:700;font-size:14px}
+.pill.on{background:var(--acc);border-color:var(--acc);color:#fff}.pill.x{border-color:#c9c9c4;color:var(--mut);text-decoration:line-through}
+.foot{margin-top:56px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between}
+@media(max-width:760px){.g2,.g3{grid-template-columns:1fr}.g5{grid-template-columns:repeat(2,1fr)}}
+@media print{.w{padding:20px}}
+
+.ly{border-top:2px solid var(--ink);padding:16px 0 4px}.lh{display:flex;gap:14px;align-items:center}.lh img{height:84px;width:auto}.lh h2{margin:2px 0 0}
+.ly ul{margin:10px 0 0;padding-left:18px}.ly li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td{border-bottom:1px solid var(--line);padding:12px 10px;vertical-align:top}th{text-align:left;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;padding:8px 10px;border-bottom:2px solid var(--ink)}
+.ns{background:#111;color:#fff;padding:30px;margin-top:34px}.ns .k{color:#aaa}.ns h2{font-size:clamp(26px,3.6vw,40px);line-height:1.1;margin:8px 0 0}
+.story{background:var(--cream);padding:30px;margin-top:16px}.sp{border-bottom:1px solid #e2ddd3;padding:12px 0}.sp p{margin:0;font-size:18px;line-height:1.55;font-family:Georgia,serif}
+.sb{margin-top:8px;display:flex;gap:8px}.sb button{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;border:1.5px solid var(--ink);background:#fff;padding:6px 10px;cursor:pointer}
+.sp.y .sb button[data-v=y]{background:var(--acc);border-color:var(--acc);color:#fff}.sp.n .sb button[data-v=n]{background:#111;color:#fff}.sp.n p{text-decoration:line-through;color:var(--mut)}
+details{margin-top:16px}summary{cursor:pointer;font-weight:700}
+
+.pick{margin-top:48px;border-top:2px solid var(--ink);padding-top:18px}
+.ph{display:flex;justify-content:space-between;gap:16px;align-items:baseline;flex-wrap:wrap}
+.ph h2{font-size:30px;margin:6px 0 2px}
+.by{font-size:14px;color:var(--mut)}.by a{color:var(--ink)}
+.shots{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:auto auto;gap:8px;margin:18px 0}
+.shots figure{margin:0;position:relative;background:var(--cream)}.shots figure:first-child{grid-row:span 2}
+.shots img{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:4/3}
+.shots figcaption{position:absolute;left:8px;bottom:8px;background:#111;color:#fff;font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;padding:4px 7px}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:16px}.notes ul{margin:8px 0 0;padding-left:18px}.notes li{margin:4px 0;font-size:15px}
+.take{background:var(--cream);padding:16px;border-left:4px solid var(--acc)}
+.vote{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.vote button{font:700 12px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:12px 18px;cursor:pointer}
+.vote button.on{background:var(--ink);color:#fff}.vote button.on[data-v=yes]{background:var(--acc);border-color:var(--acc)}
+.top1{display:inline-block;background:var(--acc);color:#fff;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;padding:5px 9px;margin-bottom:8px}
+.vids{columns:3;column-gap:8px;margin:10px 0 8px}.vids figure{margin:0 0 10px;break-inside:avoid}.vf{position:relative;background:#111;overflow:hidden}.vf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vids figcaption,.gifw figcaption{font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
+.gifw{margin:18px 0}.gifw img{width:100%;display:block}
+@media(max-width:720px){.vids{columns:2}}
+.tally{margin-top:40px;border:2px solid var(--ink);padding:16px;font-size:15px}
+@media(max-width:720px){.shots{grid-template-columns:1fr 1fr}.shots figure:first-child{grid-column:span 2;grid-row:auto}.notes{grid-template-columns:1fr}}
+</style></head><body><style id="backbar">.bk{position:sticky;top:0;z-index:50;background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 18px;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase}.bk a{color:#fff;text-decoration:none;cursor:pointer}.bk a:hover{color:#FF4D1A}@media print{.bk{display:none}}</style><div class="bk"><a id="bkb">← Back to your dashboard</a><span>thic.</span></div><script>document.getElementById('bkb').onclick=function(e){e.preventDefault();try{if(window.opener&&!window.opener.closed){window.opener.focus();window.close();return}}catch(x){}location.href='https://www.pdfprojects.com/thic'}</script><div class="w">
+<div class="top"><span class="logo">thic.</span><span class="k">Designer picks · Dec 2026</span></div>
+<h1>Designer picks.</h1>
+<p class="lede">Work from other brands that points the right way for thic. None of it gets copied. For each one, tell us yes or no, or that you need more time with it.</p>
+<div id="picks"></div>
+<div class="tally" id="tally"></div>
+</div>
+<script>
+var PICKS=[
+{id:'brumo',top:1,area:'The overall vibe · type · packaging · branding',title:'BRUMO',what:'Dessert club in New York',by:'Andrii Chervenshchuk',url:'https://www.behance.net/gallery/256891985/BRUMO-Dessert-Club-Branding-Packaging',
+ vids:[['1234479379','The logo in motion',410/240],['1234484139','The cake box',426/240],['1234479402','The living pack',1],['1234479409','The sticker pile',426/240],['1234479407','The collage',426/240],['1234479376','The pocket club cards',240/256],['1234479378','Play with your food',240/302]],
+ imgs:[['4f70e6256891985.6aca2aceb1ee0.jpg','Sharing is the idea'],['ac4bf5256891985.6ac9ff07291f0.jpg','Boxes and cups'],['b4d8e0256891985.6ac9ff07296dd.jpg','Stickers'],['cea34d256891985.6ac9ff0729f88.jpg','The characters'],['591072256891985.6ac9ff072ac14.jpg','Printed pieces']],
+ notes:['One idea runs through everything: dessert is better shared.','A soft, round, bold wordmark that feels warm, not stiff.','Two main colors only, burgundy and cream, and they show up on every piece.','Hand-drawn characters and stickers add the fun without cheapening it.','The packaging, stickers, cups and posters all look like one family.','Motion everywhere: the logo, the box, the stickers all move.'],
+ take:'The feeling: premium but playful, the way a dessert should be. One big idea carried across every box, cup and sticker. A short color story used with discipline. Characters and stickers as a second layer of fun. Motion that thic could use on Instagram and the dashboard.'},
+{id:'holdstill',area:'Packaging',title:'HOLD STILL',what:'Small-batch vodka bottle',by:'OHG Packaging &amp; Branding Agency',url:'https://www.behance.net/gallery/259419959/HOLD-STILL-Small-Batch-Vodka-Packaging',
+ imgs:[['57d4e8259419959.6b11805a0d96f.jpeg','The hero'],['54ce64259419959.6b1188f8d2f3c.jpeg','The window'],['bce1e2259419959.6b1188f94432b.jpeg','The grip'],['d83252259419959.6b1188f9ae8fa.jpeg','The paper'],['930c22259419959.6b11805a0f969.jpeg','In the hand']],
+ notes:['A thick off-white cotton label, uncoated, with the words pressed deep into the paper (letterpress).','A window cut out of the label, so you see the product itself, not a printed picture of it.','Only four colors: warm off-white, a faint glass green, matte black and dark walnut.','Bold, tight type on a strict grid. Small, wide-spaced caps for the details.','Shot on real surfaces like stone, linen and plaster, with daylight and no props.'],
+ take:'A window in the jar label that shows the layers. The cheesecake is the hero, so let people see it. A thick, textured paper label that feels expensive in the hand, with very few colors.'},
+{id:'gioia',area:'Type · some of the colors',title:'GIOIA',what:'Ice cream brand',by:'Matilde Cunha',url:'https://www.behance.net/gallery/255826899/GIOIA-Ice-Cream-Packaging-Branding',
+ gif:['source/2b08d3255826899.6aac07d7eed74.gif','The lids, flavor by flavor'],
+ imgs:[['3007bc255826899.6aaecd414c128.png','The hero cup'],['b2988c255826899.6aac4c3d42f78.png','Six flavors'],['a74c6d255826899.6aad6997c4bc9.png','The range'],['73f3d0255826899.6aafa9ab013e1.png','Out in the world'],['f96ad8255826899.6aaecc44c9edd.png','Summer']],
+ notes:['Chunky, rounded letters that look as rich as the product.','The name is huge on the cup. You can read it from across the room.','Each flavor gets its own color, but the system stays the same.','Warm colors: chocolate brown, cream, pink, tomato orange and a soft lime.'],
+ take:'Type with weight and personality, so thic. reads big and confident on a small jar. A color per flavor inside one clear system, which fits 19 labels well.'}
+];
+var IMG='https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/';
+var K='thic-picks',S={};try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+var L={yes:'Yes',no:'No',time:'Need more time'};
+function draw(){document.getElementById('picks').innerHTML=PICKS.map(function(p,n){return '<div class="pick" id="'+p.id+'"><div class="ph"><div>'+(p.top?'<span class="top1">Jona’s number one pick</span><br>':'')+'<span class="k">'+String(n+1).padStart(2,'0')+' · '+p.area+'</span><h2>'+p.title+'</h2><div class="by">'+p.what+' · by '+p.by+' · <a href="'+p.url+'" target="_blank" rel="noopener">See the full project ↗</a></div></div></div>'+
+ (p.vids?'<span class="k" style="margin-top:18px">In motion</span><div class="vids">'+p.vids.map(function(v){return '<figure><div class="vf" style="aspect-ratio:'+v[2]+'"><iframe src="https://player.vimeo.com/video/'+v[0]+'?background=1&autopause=0&muted=1&loop=1" allow="autoplay; fullscreen" loading="lazy" title="'+v[1]+'"></iframe></div><figcaption>'+v[1]+'</figcaption></figure>'}).join('')+'</div>':'')+(p.gif?'<div class="gifw"><img loading="lazy" src="https://mir-s3-cdn-cf.behance.net/project_modules/'+p.gif[0]+'" alt="'+p.gif[1]+'"><figcaption>'+p.gif[1]+'</figcaption></div>':'')+'<div class="shots">'+p.imgs.map(function(m){return '<figure><img loading="lazy" src="'+IMG+m[0]+'" alt="'+m[1]+'"><figcaption>'+m[1]+'</figcaption></figure>'}).join('')+'</div>'+
+ '<div class="notes"><div><span class="k">What to notice</span><ul>'+p.notes.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div><div class="take"><span class="k">What thic could take from it</span><p style="margin:8px 0 0">'+p.take+'</p></div></div>'+
+ '<div class="vote">'+['yes','no','time'].map(function(v){return '<button data-p="'+p.id+'" data-v="'+v+'" class="'+(S[p.id]===v?'on':'')+'">'+L[v]+'</button>'}).join('')+'</div></div>'}).join('');tally()}
+function tally(){var c={yes:0,no:0,time:0},o=0;PICKS.forEach(function(p){if(S[p.id])c[S[p.id]]++;else o++});document.getElementById('tally').innerHTML='<b>So far:</b> '+c.yes+' yes · '+c.no+' no · '+c.time+' need more time · '+o+' still open'}
+document.addEventListener('click',function(e){var b=e.target.closest('.vote button');if(!b)return;var p=b.dataset.p;S[p]=S[p]===b.dataset.v?undefined:b.dataset.v;try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}draw()});
+draw();
+</script></body></html>
