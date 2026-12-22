@@ -677,7 +677,7 @@ let A={},cur=0,lastBreak=0;
 const ADMIN=!!window.THIC_ADMIN;
 /* Dec 22: team link. ?team=CODE gives a team member their own answers, stored apart from Beeta's on this device and in the sheet. */
 const TEAM=(()=>{let t='';try{t=new URLSearchParams(parent&&parent!==window?parent.location.search:'').get('team')||''}catch(e){}if(!t)try{t=new URLSearchParams(location.search).get('team')||''}catch(e){}return ADMIN?'':(/^[a-f0-9]{8,40}$/.test(t)?t:'')})();
-const TEAM_URL='https://script.google.com/macros/s/AKfycbxxSk5ChY_2IOwKLvHsR5dAWggNEzihitlkmk6qtbLzAjQ3NU7S0I8xSpT4mXGAJygl9A/exec',TEAM_DASH='https://www.pdfprojects.com/thic-dashboard';
+const TEAM_URL='https://script.google.com/macros/s/AKfycbxxSk5ChY_2IOwKLvHsR5dAWggNEzihitlkmk6qtbLzAjQ3NU7S0I8xSpT4mXGAJygl9A/exec',TEAM_DASH='https://www.pdfprojects.com/thic';
 let TRID='',TNAME='';if(TEAM){try{TRID=localStorage.getItem('thick-team-rid-'+TEAM)||'';if(!TRID){TRID='r'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('thick-team-rid-'+TEAM,TRID)}TNAME=localStorage.getItem('thick-team-name-'+TEAM)||''}catch(e){TRID=TRID||'r'+Math.random().toString(36).slice(2,12)}}
 const WHO=()=>TEAM?(TNAME||'there'):'Beeta';
 let DEMO=false;const SK=()=>DEMO?'thick-demo':(TEAM?'thick-team-'+TEAM:'thick-q3'),FK=()=>DEMO?'thick-demo-fix':(TEAM?'thick-team-fix-'+TEAM:'thick-fix');

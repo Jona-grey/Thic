@@ -1,4 +1,16 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>thic Documents</title>
+<!DOCTYPE html><html lang="en"><head><script>/* Dec 9: sign-in inside each tab: every call to the Google script carries the session; names come from the account */
+(function(){var F=window.fetch;function A(){try{var a=JSON.parse(localStorage.getItem('thic-auth')||'null');if(a&&a.exp>Date.now())return a}catch(e){}return null}
+  window.fetch=function(u,o){var s=String(u&&u.url||u),a=A();
+    if(a&&s.indexOf('script.google.com/macros')>-1){
+      if(o&&typeof o.body==='string'&&o.body.charAt(0)==='{'){try{var b=JSON.parse(o.body);if(!b.tok){b.tok=a.tok;o=Object.assign({},o,{body:JSON.stringify(b)})}}catch(e){}}
+      else if(s.indexOf('tok=')<0)u=s+(s.indexOf('?')>-1?'&':'?')+'tok='+encodeURIComponent(a.tok);}
+    var r=F.call(window,u,o);
+    if(s.indexOf('script.google.com/macros')>-1)r.then(function(res){res.clone().json().then(function(j){if(j&&j.auth){try{parent.thicSignedOut&&parent.thicSignedOut()}catch(e){}}}).catch(function(){})}).catch(function(){});
+    return r};
+  var a=A();if(a){try{var va=JSON.parse(localStorage.getItem('thic-viewas')||'null');localStorage.setItem('thic-me',(va&&a.user.role==='admin'&&va.person)||a.user.person)}catch(e){}}
+  var st=document.createElement('style');st.textContent='#meWrap{display:none!important}';(document.head||document.documentElement).appendChild(st);
+})();
+</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>thic Documents</title>
 <style>
 :root{--red:#FF4D1A;--ink:#111111;--muted:#6B6B66;--line:#E6E6E2;--soft:#F4F4F2}
 *{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
@@ -26,8 +38,8 @@ ul.up li em{font-style:normal;color:var(--muted);font-size:12px}ul.up li.ok em{c
 <div id="main"></div></div>
 <script>
 (function(){
-var SYNC_URL='https://script.google.com/macros/s/AKfycbzTPnoEfc83i5IBSmesV168s-AQ6q8cQmTOq-rhQ9jOj7xvSgYdH2bkz_wmQbG3Llm6jg/exec',SYNC_KEY='thick-phase-one';
-var KIND='documents',ITEMS=[{"id": "loi", "t": "Signed Letter of Intent", "note": "Our agreement, signed Dec 2026.", "when": "Signed", "url": "https://www.dropbox.com/scl/fi/rjwwzi2rzcoxh9op8jhbm/Complete_with_Docusign_THIC_Letter_of_Intent.pdf?rlkey=p8ak5ibwadcdso33mehslitpp&st=g4wto3m7&dl=1", "ready": "Signed Dec 2026. Tap to download.", "btn": "Download"}, {"id": "codex", "t": "Your Shade: Archetype Identity Codex", "note": "Your five archetypes on one page.", "when": "After Dec 15", "play": "t06", "doc": "thic-brief.html", "ready": "Your archetypes are on the one-page brief. Tap Open."}, {"id": "brief", "t": "One-page brief", "note": "What we are building and why.", "when": "After Dec 15", "play": "t07", "doc": "thic-brief.html", "ready": "Ready for you. Tap Open."}, {"id": "cafe", "t": "BeetzEats caf\u00e9 and logo notes", "note": "My take on your mockup.", "when": "Dec 22", "doc": "beetzeats-cafe-notes.html", "ready": "Ready for you. Tap Open."}, {"id": "logosearch", "t": "BeetzEats logo search", "note": "Who already uses the two-stripe mark.", "when": "Dec 22", "doc": "beetzeats-logo-search.html", "ready": "Ready for you. Tap Open."}, {"id": "shade", "t": "Your full Shade", "note": "Delivered in parts after Phase One.", "when": "After Phase One", "play": "t21"}];
+var SYNC_URL='https://script.google.com/macros/s/AKfycbxxSk5ChY_2IOwKLvHsR5dAWggNEzihitlkmk6qtbLzAjQ3NU7S0I8xSpT4mXGAJygl9A/exec',SYNC_KEY='thick-phase-one';
+var KIND='documents',ITEMS=[{"id": "loi", "t": "Signed Letter of Intent", "note": "Our agreement, signed Dec 2026.", "when": "Signed", "url": "https://www.dropbox.com/scl/fi/rjwwzi2rzcoxh9op8jhbm/Complete_with_Docusign_THIC_Letter_of_Intent.pdf?rlkey=p8ak5ibwadcdso33mehslitpp&st=g4wto3m7&dl=1", "ready": "Signed Dec 2026. Tap to download.", "btn": "Download"}, {"id": "codex", "t": "Your Crucible: Archetype Identity Codex", "note": "Your archetypes on one page.", "when": "After Dec 15", "play": "t06", "doc": "thic-brief.html", "ready": "Your archetypes are on the one-page brief. Tap Open."}, {"id": "brief", "t": "One-page brief", "note": "What we are building and why.", "when": "After Dec 15", "play": "t07", "doc": "thic-brief.html", "ready": "Ready for you. Tap Open."}, {"id": "cafe", "t": "BeetzEats caf\u00e9 and logo notes", "note": "My take on your mockup.", "when": "Dec 22", "doc": "beetzeats-cafe-notes.html", "ready": "Ready for you. Tap Open."}, {"id": "logosearch", "t": "BeetzEats logo search", "note": "Who already uses the two-stripe mark.", "when": "Dec 22", "doc": "beetzeats-logo-search.html", "ready": "Ready for you. Tap Open."}, {"id": "shade", "t": "Your full Crucible", "note": "Delivered in parts after Phase One.", "when": "After Phase One", "play": "t21"}];
 var main=document.getElementById('main');
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 if(KIND==='uploads'){
@@ -41,7 +53,7 @@ if(KIND==='uploads'){
   ['dragleave','drop'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove('hov')})});
   drop.addEventListener('drop',function(e){send(e.dataTransfer.files)});
   return}
-var BACKBAR="<style id=\"backbar\">.bk{position:sticky;top:0;z-index:2147483000;background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 18px;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase}.bk a{color:#fff;text-decoration:none;cursor:pointer}@media print{.bk{display:none}}</style><div class=\"bk\"><a id=\"bkb\" onclick=\"try{if(window.opener&&!window.opener.closed){window.opener.focus();window.close();return false}}catch(x){}location.href='https://www.pdfprojects.com/thic-dashboard';return false\">\u2190 Back to your dashboard</a><span>thic.</span></div>";
+var BACKBAR="<style id=\"backbar\">.bk{position:sticky;top:0;z-index:2147483000;background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 18px;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase}.bk a{color:#fff;text-decoration:none;cursor:pointer}@media print{.bk{display:none}}</style><div class=\"bk\"><a id=\"bkb\" onclick=\"try{if(window.opener&&!window.opener.closed){window.opener.focus();window.close();return false}}catch(x){}location.href='https://www.pdfprojects.com/thic';return false\">\u2190 Back to your dashboard</a><span>thic.</span></div>";
 function openDoc(name){var w=window.open('','_blank');if(w){try{w.document.write('<p style="font:14px system-ui;padding:24px">Opening…</p>')}catch(e){}}
   fetch('https://raw.githubusercontent.com/Jona-grey/thic/main/'+encodeURIComponent(name)+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){if(!w)return;if(h.indexOf('id="backbar"')<0)h=h.replace(/<body([^>]*)>/i,'<body$1>'+BACKBAR);w.document.open();w.document.write(h);w.document.close()}).catch(function(){if(w)try{w.document.body.innerHTML='<p style="font:14px system-ui;padding:24px">Couldn’t open this right now. Try again in a minute.</p>'}catch(e){}})}
 main.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(b){e.preventDefault();var k=b.getAttribute('data-act'),P=null;try{P=window.parent}catch(x){}
@@ -56,4 +68,115 @@ Promise.all([get('files'),get('plays')]).then(function(r){var urls=r[0]||{},play
   ITEMS.forEach(function(it){var p=it.play&&plays.filter(function(x){return x.id===it.play&&!x.x})[0];if(p&&p.date){var d=p.date.split('-');it.when='Due '+new Date(+d[0],d[1]-1,+d[2]).toLocaleDateString('en-US',{month:'short',day:'numeric'})}});
   draw(urls)})
 })();
-</script></body></html>
+</script><style>:root{--acc:#FF4D1A;--acc-ink:#111}</style>
+<script>window.QICON={"line": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABQCAYAAADm4nCVAAAMu0lEQVR4Xu2dZ4g8WRXFz5pzzjnnLCoGjCiuEVRUBBUzKIhi+KCgKIYvigFzWBUVA6t+2F0w55wVc85xzTnLr7nn7+XOq9RdszUz1oGmp7ur672b73s9deo4TcPpJP1b0jkl3VLSFSVdRtIFJJ1b0vklnSmOOU7SvyT9StLvJf1C0vckfSMeP5L0pzL8GeK7jDE3mA/zB8wr40KSLinp6pKuIOniIdN5JZ0j5gT4PnP+raRfS/p5yPRVSR+R9HdpM85/5p68Bwc3l/T1GISBtnn8VdKXJZ0o6ZGSrhcTNxDi9OW9bcG5MGzGuSTdWtLTJb1b2jjDNnLk73xC0lVjzjb0bOCECHLpsDwD40U8/pkefq8++xjex7tbwn5R0tMkXafMGkNsAxvRQIbbSnqFpB92zIG5TZGHY60DZPpw6ImxZ4U96GEx8b/t6DEImo2XDfIPSW+XdJeIAkffFK/Kx55d0kMlfbrMOY/f5RRjo8LyENlXCs1Pme8g7IWkCwZDSXlyFsYezjF+4CUcz8MeUwW2APW8H5V0uzS7MdHgY3Cah0j6ZpqrPZx5VuVmp2jNN39Orm/JwDlvEfMdM9fR8MkeExOvihrrKfm4nJby+y0lvT7SH+iqDbnI3lDSh5KSbfg6z64o3EYeG4Qa6XkOohanPiDgheMA5zgGJdQ+J+nlqeNx+HEcnRFd0sUkXV7SVaLjIDUYCOxz5dzNe7y+TxTNR0l6U8qz7jbcnfH6iZKeLOmMEXF8lr0xj5XTBJ0axfhrkr4t6afRvdHFkXIBxfs8oYdHSJvuifPlnM/fW9cAC49hmLQn6OdnxIB4FAP7+cWDpv4fGINW7+6SXhAC18io4Z0j7tlJwGwsWsa3Fa9vpcn8HoX/WZLuKulSE2QAn4yxnM4855umCHBUok8corez68tZfEbv/6IOA7wmWj3WABybHwzuR6swnSXWFETQb0Yq8C2SzpwchB7+8yk9ZgM6pVnxP5b0HEk3KpFhMMc85y5ZPtthgDsPKTrN+1ioePFAiFH0rhVhRsohffCMAQg/BDewPhN8taQHxN91kdOC21qQj2dRR2jTtTAXpxiHtNtfFHRSdEqXk/SOiCoiMqdVpzXwfUnPlfQ6SaemSdnxnJqG0rDn9JlYv+QxwO/iwRg8WIDy+KWkj0v6YEq3mwWnJ3C/WNVNKUBOQa9KYTcVTiM5AlEqUeW5eBy/dkrCCF/oaAz8HVrDZ4YjGRgpO8FY5NyOAewQU3T2qVanhNf5JHhkbsNy61hz8xwGyKiLp3tEMcz1Js+z9Tfv2UD0/qSarPitC2Qprl0GcLuaOyzr0/qjqN/Bk7qGpD+XFV3Lou7ra8Hk9S4R0JWiHBF0ToRuVmyOjNrT+/UJks4WJ8fjd1G8MSYCWnrKOrNzkJ42hZ/i1/KwvoVTTQ1zGyB7LGBDjD2b1jw9l1xsn9LI8XNgjAHyfLrWGc4cbL1sdvKGrMZJCZu/lBXk3CmoBUcC3mwjtFaynsuTUj2aw+trijS6UhDriaGtGuaKzk8iNOls6hYqAtJyfkvST2KBwtbrYyU9PNLVrEvtHrjTIk3eMza82HXM3YePeaWkp0YnZCOdVvCC7P7REqNXtrXp7O4o6fZlzhvn8P674ZOQfh6XVoAGLdYSQJnMlT14HOA9yWmYM86Agzw63nexWwI/k/TdGJgdAsBqGgO4hT2GrlYM61wwLUhYxXmBshS8LYGAdpSMP5ZNwqXAYhRdoTP+zk6+JyX27QV5s8zL6SW9KkcogrWA0LNuAW8JL+isbKLXmWOPAQ7ChKdiTxgn9H22JDr1fBgNcKSwGmBhTDXA3H31/z2mGmDMTueKCZhqALZVwUEtdocOUw1Aa7piRkw1wFoDZsZUA6yYGasBFsZqgIWxGmBhrAZYGKsBFsZqgIWxGmBhrAZYGKsBFsZqgIWxGmBhrAZYGKsBFsZqgIVxlAxwKH+rOAoG8M+j/NuiL6Y7NDgKBjBQ/uaSn8OEo2SANQWtmI6jFAGHEqsBFsZqgIWxGmBhrAZYGKsBFsZqgIUxhS+oDy2+hwpfCpuvGj9IMM+Pn1v/AZ4v551l4TeXAaDwMlHfWNhovqitJfB+whcf8pwv/B6LWa6V2NUATmGwEb45rtf1fgyC8e/s0LSwUQZnKCxUPPOAxST/u7sv/N7PqzGtdFAd5qySLhv8DReNC6whgeJyXa7M9KWxdhRIp8BOkbCrATw4V4PzGAPoDrhwGZoZSPngduOCZq7zNTDGnIaw4rPS4SOCSeVmkm4g6Zqh7MyHNAanqQG60oTTSBf8PSIGT7tEPLiEH3Bl+TslvTEIjRzeuxqiKh7l3krSvSTdJrjrKsybMeTdyFKV36WfTkyNAF/1XQdyPh+DXIRNM0Dow0nKAxKMlwU5ny9wxhBTheM79njI9e4r6UHBbmtwTo7JBRjFbtsd+jyjMXWgLyWmKRM5Wcgxz64PjIuCzONjqhmery/ppUG0+uAYz2QcY8LdSuA7MDM+PsgzIOczyYeZVTi2EhRmwqUxMpnginPBKw1PKRjtMLChOIU471IgLxInstD2jNfuyJprr4MQhMlXFi5z7DhSIGsiXRjXTmyNmSPoY4WED7atr6S5erwcgf4+n9V51Egdes33iWBgx3ZjATtW7vbsABu6mrHwBAhlOh7Y0zEUXJukCrqdDIgq6CDOF6SrFGnYDaH2xTNz9DEhG9jvWyEUyndJen4wuPyhI0W4nYSfFFZEqG0ABuWclcyP89v7Dbh+4AyFW5pODdloGGBzzE0C34PMEEoa5EMP75U2fHDMY9Ivc2MjYA7gEdB0wcwIBymM45mQr8Vwa3IjHICO6W6JOCpHwAck3SkRczt9ZM/N5+J9OIjeF0SvsKnD77MLD1JN6YMRgFK3MUDlBh37ugJvgS0dGnnIoaysqijet6H47bdFnUxkOGoqy2I1Bp4KtxDsjC2MlScf16qn+2aAFupSvvXaacYFOANeOLqUnLdbihzKxZXOLJ+DNEE+zsW8FmK3l0PyjMGsBnBP3WKSndpN2QCm9KVeGKwToEajrmTPt+K7imXlvcvp6TuS7p3GYL6sCVjh9rH69sGGcx2xXvL6YNAAfUU4e2kWrg/QEAOeUaqX76QME/6RQrr2URiTz2kZKbxwS7NSdRsKulrR/L5bQM4HUy6tKNsgXscgT9f/EGEYzpVlAK4ZPFN07RxdcKvdN+fehRgemPdqmBArWBY1PHM3DYoW+yZ0A6QQ9k6YGDTHsByaWA9hOR+vuf+Ku6YfRN9M50HHwWuDrQraz5cELbK7maG1gJXPcU8I1lwDefD6K8fWCUzuNAXIwD1wmDcy8F3+Jhp9PuZubms6Ijom5MCwdE1QIzN/uKl5zXzZpASd/zDWFwGQzNFiUSRZwKB01gYoehvQHvYBw2AESLjZI6JDwggPDMGgpB9a3PhzhCflQPKNEq8b+z20zshCSzx1zwfgfEOwUdheodjD3tsru29gk3Nr36LECyVzypngta6Mnbb87E6k63u1uOI9FOTnSZsbMrwwup9aZPP3vCqlxWXPB/Zcoque2+ljThlaLbTHRZbaDvP6ZEKN2y/dOA7IxdQrVod87gpaGPJOoyuFVCXV6GQbhC1g15kuEO4sConYDBRUO5tt5eiSAVQ5WntLTqcnIuRbJd2ksXpzlc/Iy2kPBlqDdKG122jFVAfweMwTjusxILWgfDuQu5Js0CxHdpyxclQ9VCetXaGbEcOvT3Gx4fZL3DOAdJL74LykdhvaB47nHHihJ8VgdETm0+yDu6PWWC7oY9ASOG8E9nkw4Fg6ndqtEX10VkNtd07huS2189EIvF/S8Z4I+zPc/uNqA9LRBVD1WT3TW7vq84sXn7G058Gq1OdmUDoKijedEV0GxZ19IYohaYUiRUeV04u9rLXvPhY+R91egPyVB/s9yEHXQtpCBh7kbIopRsiOxLxxJN/Mgv0gd4RsqSMHHVW+P04LbJuwWXiqPQ0loRi2f4+PWxQiOJUccm+qOTmYibpozwkM4406Wk8eOeVM8X6nRrzXaYdtYuiOT4lf31B83TycAzgQctCis2vLL23IQfeIMdmqfkPQ/ZMpjkViDSl7aRe8yPBiLa8C7bHOpzZy33cqEARHQGEuan1dRu2E/JrIpCPy77cZeWXv1XCVI+/Q5r/zSj5/pwVqEu0rOq3j73mDk9X8mJfau6SDPlRlZNBOct8VK9VtcP2xpG7gcU+DvNlmB9gvGUBru6YqvaXjPRhqOfcbjJ+LHX+zIONOrLXNq69pKFhwGb5fzFLo1eVQN3AQ4N92AdsF/KDO3eq4tQnhjQEomNzhlbspnRxbKHzPRfjA4r/MZpZ8lw6WagAAAABJRU5ErkJggg==", "fill": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACFCAYAAADcrvOoAAABx0lEQVR42u3YS27DMAxFUVHo/rfMzooMCjSIa1KyzllAPs8XiuMYdfKfXy8Gd21btm9sNoooe3a9bdt42EhPDDIX+iyxwwXKhS9miG6tDeOg4VYP8cjtTg1wpRiP3uzLH8ifAEJ49QRYH6LwXkwTlAWS4hNgVyzCE2BLOE49AbadhsITYNtpKD4BtkUovqYAU4TiGzc80Tbq39vZ6MO+QnSXB7bVhRhDfHSGOMVH5z30FB+dEU7x0Rmh54D4F8fwIBoEiABBgAgQBIgAQYAIEASIAEGACBAEiABBgAgQBIgAQYAIEASIAEGACBAEiABBgAgQBIgAESAIEAGCABEgCBABggARIAgQAYIAESAIEAGCABEgCBABggARIAgQAYIAESAIEAGCABEgCBABggARIAIEASJAECACBAEiQBAgAgQBIkAQIAIEASJAECACBAEiQBAgAgQBIkAQIAIEASJAECACBAEiQAQIAkSAUC/mGCPsQPcJKELKTz8/wbTG99vJl3e+WZE84cJtvGW884Vy8WGeHOdOt0OXO4kP3uQp94spupJN44QvvmuMx+8vwJ4Q7W6IlhDtbZCWCO1smLYQbWyc8hDt+qZv0N0+5eM6e0MAAAAASUVORK5CYII="}</script>
+<!-- Dec 9: the questionnaire's look for every page inside the dashboard (loaded last so it wins).
+     Square corners, 1.5px black lines, white, no shadows or gradients, Inter for words, small monospace capitals
+     for labels and buttons, and this page's one accent color with black text on it. Round on purpose: profile photos,
+     avatars and status dots. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style id="qlook">
+  :root{--red:var(--acc)!important;--led:var(--acc)!important;--ink:#111;--line:#E6E6E2;--soft:#F4F4F2;--muted:#6B6B66}
+  html,body{font-family:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif}
+  body::before{display:none!important}
+  *,*::before,*::after{border-radius:0!important;box-shadow:none!important;text-shadow:none!important}
+  .pic,.pic img,.av,.dot,.bdot,.pindots i,.st i,.wait h2 i{border-radius:50%!important}
+  .pic,.av{border:1.5px solid #111!important}
+  h1{font-family:'Inter',system-ui,sans-serif!important;font-weight:800!important}
+  h1 .mark,h1>i:first-child{background:var(--acc)!important;background-image:none!important;-webkit-mask:none!important;mask:none!important;border:1.5px solid #111!important;box-sizing:border-box}
+  h2,h3{font-family:'Inter',system-ui,sans-serif}
+  /* buttons: square, black outline, monospace capitals; the main action fills with the accent */
+  .btn,a.btn,.pill,.chip,.seg button{font-family:ui-monospace,Menlo,monospace}
+  .card,.card *{font-family:'Inter',system-ui,sans-serif}
+  .card .tags,.card .tag,.card .meta,.card .date,.card .st,.card small{font-family:ui-monospace,Menlo,monospace}
+  .btn,.pill,.chip,.seg,.seg button,.tab,.tag,select,input,textarea{border-color:#111}
+  .btn{border:1.5px solid #111!important;text-transform:uppercase;letter-spacing:.12em;font-size:12px!important;font-weight:600}
+  .btn.red,.btn.primary,button.red{background:var(--acc)!important;color:var(--acc-ink,#111)!important;border-color:#111!important}
+  .pill,.chip{border:1.5px solid #111!important}
+  .pill.on,.chip.on,.pill[aria-pressed=true],.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--acc)!important;color:var(--acc-ink,#111)!important}
+  input,select,textarea{border-width:1.5px!important}
+  input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #111;outline-offset:2px}
+  /* cards and boxes: hard light line, darker on hover */
+  .card,.box,.msg,.sbb,.panel{border-width:1.5px!important}
+  /* dark "now" bars and timers go white like the questionnaire, accent for the live numbers */
+  .q-dark{background:#fff!important;color:#111!important;border:1.5px solid #111!important}
+  .q-dark *{color:#111!important}
+  .q-inkw,.q-inkw *{color:#fff!important}
+.q-ink,.q-ink *{color:var(--acc-ink,#111)!important}
+  dialog{border:1.5px solid #111!important}
+  /* Strategy: plain white cards; status shows on the label, not a tint */
+  .card[data-st]{background:#fff!important}
+  .card[data-st="review"] .st{background:#111!important;color:#fff!important}
+  .card[data-st="done"] .st,.ok{background:#111!important;border-color:#111!important;color:#fff!important}
+  .card[data-st="progress"] .st i{background:#111!important}
+  .lyrabar{background:#fff!important;border-color:#111!important}
+  /* tag and option buttons: black outline, picked ones fill with the accent */
+  .chips button,.fbtn{border:1.5px solid #111!important;background:#fff;color:#111}
+  .chips button.on,.chips button[aria-pressed=true]{background:var(--acc)!important;color:var(--acc-ink,#111)!important}
+  /* folders */
+  label.drop,.drop{display:block!important;border:1.5px dashed #111!important;background:#fff}
+  label.drop:hover,.drop.on,.drop.over{background:#F4F4F2!important}
+  /* Progress: white boxes, one solid color for the bar, words in Inter */
+  .wait{background:#fff!important;border:1.5px solid #111!important;animation:none!important;box-shadow:inset 6px 0 0 var(--acc)!important}
+  .wait h2,.wait .k,.wait [class*=kick]{color:#111!important}
+  .track{background:#E6E6E2!important}.track>*{background:var(--acc)!important;background-image:none!important}
+  .stats div{background:#fff!important;border:1.5px solid #E6E6E2}
+  .stats b{font-family:'Inter',system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;font-weight:800}
+  .btn.red:hover,.btn.primary:hover{filter:brightness(.94)}
+  .tds button.go{color:#111!important;border-color:#111!important}
+  .tds .tk{display:inline-block;color:#111!important;background:#FF4D1A;padding:4px 8px}
+  .tdsok{color:#111!important}
+  /* Calendar categories in thic's colors only */
+  .t-event{background:#FF4D1A!important}.t-drop{background:#D9F03C!important;box-shadow:inset 0 0 0 1px #111!important}
+  .chip.event{background:#FF4D1A!important;color:#111!important}.chip.drop,.chip.email{background:#D9F03C!important;color:#111!important}
+  /* the square next to each page title carries that page's icon (white inside, black lines) */
+  h1 .mark,h1>i:first-child{position:relative;overflow:hidden;display:inline-block;flex:none;vertical-align:middle}
+  .day .chip.play,.day [class*=play]{background:#fff!important}
+  h1 .qi{position:absolute;inset:14%;display:block}
+  h1 .qi i{position:absolute;inset:0;width:auto!important;height:auto!important;display:block!important;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+  h1 .qi .f{background:#fff}h1 .qi .l{background:#111}
+  /* Calendar: items on a day read as words, not buttons */
+  .day .chip{font-family:'Inter',system-ui,sans-serif!important;font-weight:600;letter-spacing:0;text-transform:none}
+  /* Agenda: the meeting clock is a white box with black numbers (accent numbers don't read on white) */
+  .clock{background:#fff!important;color:#111!important;border:1.5px solid #111!important}
+  .clock *{color:#111!important;text-shadow:none!important}
+  .clock .led,.clock [class*=led]{color:#111!important}
+  .clock .btn,.clock button{color:#111!important}
+  .top .ctl{min-width:0;max-width:100%}.top .ctl>*{max-width:100%}
+  .top .ctl select,.top .ctl .pick,.top .ctl [class*=sel]{max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .sg .twin{background:#F4F4F2!important}
+  dialog::backdrop{background:rgba(17,17,17,.35)!important}
+/* Collaborators cards: black lines like the rest */
+#grid>.card,#jfoot .card{border:1.5px solid #111!important;border-radius:0!important}
+</style>
+<script>
+(function(){var I=window.QICON;if(!I)return;function put(){var m=document.querySelector('h1 .mark')||document.querySelector('h1>i:first-child');if(!m||m.querySelector('.qi'))return;var w=document.createElement('span');w.className='qi';w.setAttribute('aria-hidden','true');
+  if(I.fill){var f=document.createElement('i');f.className='f';f.style.webkitMaskImage=f.style.maskImage='url("'+I.fill+'")';w.appendChild(f)}var l=document.createElement('i');l.className='l';l.style.webkitMaskImage=l.style.maskImage='url("'+I.line+'")';w.appendChild(l);m.appendChild(w)}
+  if(document.readyState!=='loading')put();else document.addEventListener('DOMContentLoaded',put);setTimeout(put,800)})();
+/* anything filled with the accent gets black text (the questionnaire never puts white on its colors),
+   and big black panels become white boxes with a black line */
+(function(){var acc=null,t=null;
+  function rgb(c){var d=document.createElement('i');d.style.color=c;document.body.appendChild(d);var v=getComputedStyle(d).color;d.remove();return v}
+  function fix(){if(!document.body)return;if(!acc)acc=rgb(getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#FF4D1A');
+    var all=document.body.getElementsByTagName('*');for(var i=0;i<all.length;i++){var e=all[i];if(e.closest&&e.closest('.cz-sheet'))continue;var cs=getComputedStyle(e),bg=cs.backgroundColor;
+      if(bg===acc||bg==='rgb(255, 77, 26)'||bg==='rgb(217, 240, 60)'||bg==='rgb(142, 43, 208)'){if(bg==='rgb(142, 43, 208)'){if(!e.classList.contains('q-ink'))e.classList.add('q-inkw')}else if(cs.color==='rgb(255, 255, 255)'&&!e.classList.contains('q-ink'))e.classList.add('q-ink')}
+      else if((bg==='rgb(17, 17, 17)'||bg==='rgb(0, 0, 0)'||bg==='rgb(10, 10, 10)'||bg==='rgb(13, 13, 13)')&&e.offsetWidth>320&&e.offsetHeight>60&&!e.classList.contains('q-dark'))e.classList.add('q-dark')}}
+  function soon(){clearTimeout(t);t=setTimeout(fix,60)}
+  if(document.readyState!=='loading')soon();else document.addEventListener('DOMContentLoaded',soon);
+  try{new MutationObserver(soon).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','aria-pressed','aria-selected','style']})}catch(e){}})();
+</script>
+<script>/* Lyra's lyre: a small harp drawn in the same thick line style as the icons, placed before her name wherever it shows */
+(function(){var SVG="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'><path d='M6 3.5c-2 3-2.2 6.4-.6 9.3 1 1.9 1.1 3.9.3 5.7' stroke-width='2.2'/><path d='M18 3.5c2 3 2.2 6.4.6 9.3-1 1.9-1.1 3.9-.3 5.7' stroke-width='2.2'/><path d='M4.6 6.5h14.8' stroke-width='2.2'/><path d='M5.7 18.5c1.8 1.8 3.9 2.5 6.3 2.5s4.5-.7 6.3-2.5' stroke-width='2.2'/><path d='M9.2 6.5v13.6M12 6.5v14.4M14.8 6.5v13.6' stroke-width='1.1'/><circle cx='3.4' cy='3' r='1.1' fill='black' stroke='none'/><circle cx='20.6' cy='3' r='1.1' fill='black' stroke='none'/><path d='M3.4 3Q4.9 2.3 6 3.5M20.6 3Q19.1 2.3 18 3.5' stroke-width='2.2'/></svg>";
+  var URL_='url("data:image/svg+xml,'+encodeURIComponent(SVG).replace(/'/g,'%27')+'")';
+  var st=document.createElement('style');st.textContent=".lyra-n{color:inherit!important;white-space:nowrap}.lyra-ic{display:inline-block;width:1.3em;height:1.3em;margin:0 .25em -.24em 0;background:currentColor;-webkit-mask:"+URL_+" center/contain no-repeat;mask:"+URL_+" center/contain no-repeat}";document.head.appendChild(st);
+  var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,OPTION:1,TITLE:1};
+  function mark(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode;if(!p||SKIP[p.nodeName]||p.isContentEditable)return 2;if(p.className==='lyra-n'||(p.closest&&p.closest('.lyra-n')))return 2;return /\bLyra\b/.test(n.nodeValue)?1:2}}),list=[],n;
+    while((n=w.nextNode()))list.push(n);
+    list.forEach(function(t){var parts=t.nodeValue.split(/\b(Lyra)\b/);if(parts.length<2)return;var f=document.createDocumentFragment();
+      parts.forEach(function(x){if(x==='Lyra'){var s=document.createElement('span');s.className='lyra-n';var i=document.createElement('i');i.className='lyra-ic';i.setAttribute('aria-hidden','true');s.appendChild(i);s.appendChild(document.createTextNode('Lyra'));f.appendChild(s)}else if(x)f.appendChild(document.createTextNode(x))});t.parentNode.replaceChild(f,t)})}
+  var q=null;function soon(){clearTimeout(q);q=setTimeout(function(){mark(document.body)},80)}
+  if(document.readyState!=='loading')soon();else document.addEventListener('DOMContentLoaded',soon);
+  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(ms[i].addedNodes.length||ms[i].type==='characterData'){soon();return}}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true})}catch(e){}})();
+</script>
+</body></html>
