@@ -675,7 +675,12 @@ const SEQ=[];SECTIONS.forEach((_,s)=>{SEQ.push({k:'intro',s});Q.forEach((q,i)=>{
 let A={},cur=0,lastBreak=0;
 /* admin mode only on the private /thic-admin page, which sets THIC_ADMIN before this runs */
 const ADMIN=!!window.THIC_ADMIN;
-let DEMO=false;const SK=()=>DEMO?'thick-demo':'thick-q3',FK=()=>DEMO?'thick-demo-fix':'thick-fix';
+/* Dec 22: team link. ?team=CODE gives a team member their own answers, stored apart from Beeta's on this device and in the sheet. */
+const TEAM=(()=>{let t='';try{t=new URLSearchParams(parent&&parent!==window?parent.location.search:'').get('team')||''}catch(e){}if(!t)try{t=new URLSearchParams(location.search).get('team')||''}catch(e){}return ADMIN?'':(/^[a-f0-9]{8,40}$/.test(t)?t:'')})();
+const TEAM_URL='https://script.google.com/macros/s/AKfycbxxSk5ChY_2IOwKLvHsR5dAWggNEzihitlkmk6qtbLzAjQ3NU7S0I8xSpT4mXGAJygl9A/exec',TEAM_DASH='https://www.pdfprojects.com/thic-dashboard';
+let TRID='',TNAME='';if(TEAM){try{TRID=localStorage.getItem('thick-team-rid-'+TEAM)||'';if(!TRID){TRID='r'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('thick-team-rid-'+TEAM,TRID)}TNAME=localStorage.getItem('thick-team-name-'+TEAM)||''}catch(e){TRID=TRID||'r'+Math.random().toString(36).slice(2,12)}}
+const WHO=()=>TEAM?(TNAME||'there'):'Beeta';
+let DEMO=false;const SK=()=>DEMO?'thick-demo':(TEAM?'thick-team-'+TEAM:'thick-q3'),FK=()=>DEMO?'thick-demo-fix':(TEAM?'thick-team-fix-'+TEAM:'thick-fix');
 const loadState=()=>{A={};cur=0;lastBreak=0;try{const s=JSON.parse(localStorage.getItem(SK())||'{}');A=s.A||{};cur=s.cur||0;lastBreak=s.lb||0}catch(e){}};loadState();
 const store=()=>{try{localStorage.setItem(SK(),JSON.stringify({A,cur,lb:lastBreak}));$('saved').textContent='Saved'}catch(e){}};
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
@@ -709,7 +714,7 @@ $('steps').removeAttribute('aria-hidden');$('steps').addEventListener('click',e=
 let view=ADMIN?'admin':(cur?'resume':'welcome');
 /* Dec 10: one-tap restore. A link ending in #thicr=... carries her saved answers (packed) from Jona's text; nothing is read from the server. */
 ;(function(){var h='',w=window;try{if(parent&&parent!==window&&parent.location.hash){h=parent.location.hash;w=parent}}catch(e){}if(!h)h=location.hash;
-  var m=/[#&]thicr=([A-Za-z0-9_-]+)/.exec(h||'');if(!m||ADMIN||DEMO||typeof DecompressionStream==='undefined')return;
+  var m=/[#&]thicr=([A-Za-z0-9_-]+)/.exec(h||'');if(!m||ADMIN||DEMO||TEAM||typeof DecompressionStream==='undefined')return;
   var b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
   var bin;try{bin=Uint8Array.from(atob(b),function(c){return c.charCodeAt(0)})}catch(e){return}
   new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text().then(function(t){var R=JSON.parse(t);
@@ -746,12 +751,12 @@ function head(){
 function render(){
   head();const m=$('stage');document.body.classList.toggle('covermode',view==='welcome'||view==='resume');document.body.classList.toggle('admmode',view==='admin'||view==='jres');document.body.classList.toggle('demomode',DEMO);if(ADMIN){let ab=$('admback');if(!ab){ab=document.createElement('button');ab.id='admback';ab.type='button';ab.textContent='← Admin';document.body.appendChild(ab);ab.onclick=()=>{if(rec)rec.stop();if(view==='break')stopTimer();setDemo(false);view='admin';render();window.scrollTo(0,0)}}ab.style.display=view==='admin'?'none':'';document.body.classList.toggle('admsub',view!=='admin')}
   if(view==='welcome'||view==='resume'){const left=Q.length-Q.filter(answered).length;
-    m.innerHTML=`<div class="card tyc cover"><div class="ty-in"><div class="ty-k">thic · Phase One</div><div class="ty-big">${view==='resume'?'Welcome back, Beeta.':'Let’s get to know thic.'}</div><p>${view==='resume'?(fixing?`You have ${left} questions left. We’ll take you straight to them.`:'Pick up right where you left off.'):'No right answers. Go with your gut. It saves as you go, and you can talk instead of type.'}</p><button class="ty-btn" id="cvgo">${view==='resume'?'Keep going':'Start'} <span>→</span></button><div class="ty-stat">${view==='resume'?`About ${Math.max(1,Math.round(left*40/60))} min left · ${Q.length-left} of ${Q.length} done`:'About an hour · Breaks built in'}</div></div></div>`;$('cvgo').onclick=go;return}
+    m.innerHTML=`<div class="card tyc cover"><div class="ty-in"><div class="ty-k">thic · Phase One</div><div class="ty-big">${view==='resume'?'Welcome back, '+esc(WHO())+'.':'Let’s get to know thic.'}</div><p>${view==='resume'?(fixing?`You have ${left} questions left. We’ll take you straight to them.`:'Pick up right where you left off.'):(TEAM?'You’re helping Chef Beeta build thic. Answer as yourself: no right answers, go with your gut. It saves as you go, and you can talk instead of type.':'No right answers. Go with your gut. It saves as you go, and you can talk instead of type.')}</p>${TEAM&&!TNAME?'<input class="in" id="tmname" placeholder="Your first name" autocomplete="given-name" style="max-width:280px;margin:0 auto 16px;display:block;text-align:center">':''}<button class="ty-btn" id="cvgo">${view==='resume'?'Keep going':'Start'} <span>→</span></button><div class="ty-stat">${view==='resume'?`About ${Math.max(1,Math.round(left*40/60))} min left · ${Q.length-left} of ${Q.length} done`:'About an hour · Breaks built in'}</div></div></div>`;$('cvgo').onclick=()=>{const n=$('tmname');if(n){const v=n.value.trim();if(!v){n.focus();toast('Add your first name to start.');return}TNAME=v.slice(0,40);try{localStorage.setItem('thick-team-name-'+TEAM,TNAME)}catch(e){}}go()};return}
   if(view==='break'){
     m.innerHTML=`<div class="card hero brk"><div class="bk-k">5 minute break</div><img class="bk-img" src="${BREAK_IMGS[BK_N%BREAK_IMGS.length]}" alt=""><div class="big">Nice work.</div><p>Everything is saved, so you can close this and come back anytime.</p><div id="bkt"></div>${JONA?'<button class="wlink" id="bktest">Jona test: 10 second timer</button>':''}</div>`;drawTimer();if(JONA)$('bktest').onclick=()=>startTimer(10);return}
   if(view==='jres'){return jresView(m)}
   if(view==='admin'){return adminView(m)}
-  if(view==='thanks'){m.innerHTML=thanksHTML();$('tysum').onclick=go;return}
+  if(view==='thanks'){m.innerHTML=thanksHTML();if(TEAM){const u=TEAM_DASH+'?team='+encodeURIComponent(TEAM)+'&rid='+encodeURIComponent(TRID)+'&name='+encodeURIComponent(TNAME),nav=()=>{try{(window.top||window).location.href=u}catch(e){location.href=u}};$('tydash').onclick=nav;let n=5;const t=setInterval(()=>{n--;const c=$('tycd');if(!c||view!=='thanks'){clearInterval(t);return}if(n<=0){clearInterval(t);nav();return}c.textContent='Taking you there in '+n+' seconds…'},1000)}else $('tysum').onclick=go;return}
   if(view==='find'){m.innerHTML=summaryHTML()+(JONA?`<div class="jrep"><div class="jrep-k">Only you see this, Jona</div>${findingsHTML()}</div>`:'');bindSummary();bindFind();return}
   cur=view;store();const it=SEQ[view];
   const pill='';
@@ -1123,7 +1128,7 @@ function adminView(m){
   m.innerHTML=`<div class="card adm"><div class="ty-k">thic · Phase One</div><h2 class="adm-h">Admin</h2><p class="help">Only you can open this page.</p>
   <div class="adm-st" id="admst">Checking the sheet…</div>
   <div class="adm-g">
-   <button class="adm-b" id="a_res"><b>Her latest answers</b><span>Her summary and your full read: lenses, Shade read, 7 tactics, voice and tone.</span><i>→</i></button>
+   <button class="adm-b" id="a_res"><b>Her latest answers</b><span>Her summary and your full read: lenses, Shade read, 7 tactics, voice and tone.</span><i>→</i></button><button class="adm-b" id="a_team"><b>Team answers</b><span>Each team member who used a team link, kept separate from Beeta’s.</span><i>→</i></button>
    <button class="adm-b" id="a_test"><b>Test the questionnaire</b><span>A real run: it sends to the sheet just like Beeta’s, so wipe after. ${done?`Your progress: ${done} of ${Q.length}.`:'Starts on the cover.'}</span><i>→</i></button>
    <button class="adm-b demo" id="a_demo"><b>Demo mode</b><span>For showing people. Saves separately and never touches the sheet. Skip around freely, or fill everything and jump to the results.</span><i>→</i></button>
    <button class="adm-b" id="a_brk"><b>Preview the break card</b><span>With a 10 second test timer.</span><i>→</i></button>
@@ -1140,6 +1145,7 @@ function adminView(m){
   else st.textContent=k?'Sheet not connected.':'No key on this page.';
   const arm=(b,t,fn)=>{if(!b.dataset.arm){b.dataset.arm=1;b.querySelector('b').textContent=t;setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;adminView(m)}},4000);return}fn()};
   $('a_res').onclick=()=>{view='jres';render();window.scrollTo(0,0)};
+  $('a_team').onclick=()=>{view='jres';render();jteamView($('stage'));window.scrollTo(0,0)};
   $('a_test').onclick=()=>{view=cur?'resume':'welcome';render();window.scrollTo(0,0)};
   $('a_demo').onclick=()=>{setDemo(true);view=cur?'resume':'welcome';render();window.scrollTo(0,0)};
   $('a_brk').onclick=()=>{BK_N++;view='break';render();window.scrollTo(0,0)};
@@ -1157,8 +1163,26 @@ function jresView(m){let k=window.THIC_JKEY||'';try{if(!k)k=localStorage.getItem
     try{html=`<div class="jrep-k" style="margin:0 0 12px">Her answers · sent ${esc(new Date(d.when).toLocaleString())}</div>`+summaryHTML().replace(/data-q="/g,'data-x="')+`<div class="jrep">${findingsHTML()}</div>`}finally{A=mine}
     m.innerHTML=html;const c=$('copy');if(c)c.onclick=()=>navigator.clipboard.writeText(JSON.stringify(her,null,1)).then(()=>toast('Copied.'))
   }).catch(()=>{m.innerHTML='<div class="card"><p class="help">Could not reach the sheet. Check the link and try again.</p></div>'})}
+function jteamView(m,rid){let k=window.THIC_JKEY||'';try{if(!k)k=localStorage.getItem('thick-jkey')||''}catch(e){}
+  if(!k){m.innerHTML='<div class="card"><p class="help">Open “Her latest answers” once to enter your results key, then come back.</p></div>';return}
+  const base=TEAM_URL+'?key='+encodeURIComponent(SYNC_KEY)+'&jkey='+encodeURIComponent(k)+'&action=';
+  m.innerHTML='<div class="card"><p class="help">Loading team answers…</p></div>';
+  if(!rid){fetch(base+'teamresults').then(r=>r.json()).then(d=>{
+    if(!d.ok){m.innerHTML=`<div class="card"><p class="help">Could not load: ${esc(d.error||'unknown')}</p></div>`;return}
+    if(!d.people.length){m.innerHTML='<div class="card"><h2 class="q">Team answers</h2><p class="help">Nobody has used a team link yet.</p></div>';return}
+    m.innerHTML=`<div class="card"><h2 class="q">Team answers</h2><p class="help">Separate from Beeta’s. Tap a name to read their answers.</p>${d.people.map(x=>`<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid #e5e5e2;padding:10px 0"><button class="wlink" data-rid="${esc(x.rid)}" style="text-align:left"><b>${esc(x.name)}</b> · ${esc(new Date(x.when).toLocaleString())}${x.account?' · signed in':''}</button><button class="wlink" data-wipe="${esc(x.rid)}" data-n="${esc(x.name)}" style="color:#b3261e">Wipe</button></div>`).join('')}</div>`;
+    m.onclick=e=>{const a=e.target.closest('[data-rid]'),w=e.target.closest('[data-wipe]');
+      if(a){m.onclick=null;jteamView(m,a.dataset.rid);return}
+      if(w){if(!confirm('Wipe '+w.dataset.n+'’s answers? Only theirs. Beeta’s stay.'))return;fetch(base+'teamwipe&rid='+encodeURIComponent(w.dataset.wipe)).then(r=>r.json()).then(x=>{toast(x.ok?'Wiped.':'Could not wipe: '+(x.error||''));jteamView(m)})}}
+  }).catch(()=>{m.innerHTML='<div class="card"><p class="help">Could not reach the dashboard. Try again.</p></div>'});return}
+  fetch(base+'teamresults&rid='+encodeURIComponent(rid)).then(r=>r.json()).then(d=>{
+    if(!d.ok){m.innerHTML=`<div class="card"><p class="help">${esc(d.error||'Could not load.')}</p></div>`;return}
+    const her=JSON.parse(d.data).answers||{},mine=A;A=her;let html;
+    try{html=`<div class="jrep-k" style="margin:0 0 12px">${esc(d.name)}’s answers · sent ${esc(new Date(d.when).toLocaleString())} · <button class="wlink" id="tmback">← All team answers</button></div>`+summaryHTML().replace(/data-q="/g,'data-x="')+`<div class="jrep">${findingsHTML()}</div>`}finally{A=mine}
+    m.innerHTML=html;$('tmback').onclick=()=>jteamView(m)
+  }).catch(()=>{m.innerHTML='<div class="card"><p class="help">Could not reach the dashboard. Try again.</p></div>'})}
 function thanksHTML(){const done=Q.filter(answered).length;
-  return `<div class="card tyc"><div class="ty-in"><div class="ty-k">thic · Phase One</div><div class="ty-big">Thank you, Beeta.</div><p>That’s everything. Your answers are saved and on their way to Jona. He’ll walk you through what they mean in your brand strategy session.</p><button class="ty-btn" id="tysum">See your summary <span>→</span></button><div class="ty-stat">${done} of ${Q.length} questions answered</div></div></div>`}
+  return `<div class="card tyc"><div class="ty-in"><div class="ty-k">thic · Phase One</div><div class="ty-big">Thank you, ${esc(WHO())}.</div>${TEAM?`<p>That’s everything. Your answers are saved and on their way to Jona. Next, your dashboard: sign in with Google and a quick tour starts.</p><button class="ty-btn" id="tydash">Open your dashboard <span>→</span></button><p class="help" id="tycd" style="margin-top:10px">Taking you there in 5 seconds…</p>`:`<p>That’s everything. Your answers are saved and on their way to Jona. He’ll walk you through what they mean in your brand strategy session.</p><button class="ty-btn" id="tysum">See your summary <span>→</span></button>`}<div class="ty-stat">${done} of ${Q.length} questions answered</div></div></div>`}
 function summaryHTML(){const done=Q.filter(answered).length,left=Q.length-done,pct=Math.round(done/Q.length*100);
   const miss=SECTIONS.map((S,k)=>[S,k,Q.map((q,i)=>[q,i]).filter(([q])=>q.s===k&&!answered(q))]).filter(x=>x[2].length);
   return `<div class="card sumc"><div class="sum-hd"><div class="ty-k">Your summary</div><div class="sum-big">${pct}%<small>complete</small></div><div class="sum-bar"><i style="width:${pct}%"></i></div></div>
@@ -1227,14 +1251,16 @@ function go(){
 }
 function bindFind(){const c=$('copy');if(c)c.onclick=()=>{navigator.clipboard.writeText(JSON.stringify({answers:A,findings:score(),gaps:gaps()},null,1)).then(()=>toast('Copied.'),()=>toast('Copy did not work here.'))}}
 function realN(){return Object.keys(A).filter(k=>!/_ord$/.test(k)&&A[k]!==''&&A[k]!=null&&!(Array.isArray(A[k])&&!A[k].length)).length}
+function teamBody(done){return JSON.stringify({key:SYNC_KEY,action:'teamanswers',team:TEAM,rid:TRID,rname:TNAME,done:!!done,answers:{answers:A,findings:score(),gaps:gaps()}})}
 function send(quiet,done){if(DEMO)return;if(ADMIN||!realN())return;
+  if(TEAM){fetch(TEAM_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:teamBody(done)}).then(r=>r.json()).then(d=>{if(d&&d.ok===false&&d.error)toast(d.error);else if(!quiet)toast('Sent to Jona. Thank you!')}).catch(()=>toast('Saved here. Try sending again in a minute.'));return}
   const body=JSON.stringify({key:SYNC_KEY,action:'answers',done:!!done,section:'thic questionnaire',answers:{answers:A,findings:score(),gaps:gaps()}});
   if(!live()){if(!quiet)toast('Saved here. Sending works once the dashboard is connected.');return}
   fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).then(()=>{if(!quiet)toast('Sent to Jona. Thank you!')}).catch(()=>toast('Saved here. Try sending again in a minute.'));
 }
 $('next').onclick=go;
 /* if she closes the tab or switches apps mid-section, send what she has */
-let lastHideSend=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden'||DEMO||ADMIN||!live()||!realN()||Date.now()-lastHideSend<20000)return;lastHideSend=Date.now();try{fetch(SYNC_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SYNC_KEY,action:'answers',done:false,section:'thic questionnaire',answers:{answers:A,findings:score(),gaps:gaps()}})}).catch(()=>send(true))}catch(e){send(true)}});
+let lastHideSend=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden'||DEMO||ADMIN||!live()||!realN()||Date.now()-lastHideSend<20000)return;lastHideSend=Date.now();try{fetch(TEAM?TEAM_URL:SYNC_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:TEAM?teamBody(false):JSON.stringify({key:SYNC_KEY,action:'answers',done:false,section:'thic questionnaire',answers:{answers:A,findings:score(),gaps:gaps()}})}).catch(()=>send(true))}catch(e){send(true)}});
 $('skip').onclick=()=>{toast('Skipped. You can come back to it.');go()};
 $('back').onclick=()=>{if(rec)rec.stop();if(view==='break')stopTimer();if(view==='break')view=cur-1;else if(view==='jres')view=ADMIN?'admin':Math.min(cur,SEQ.length-1);else if(view==='find')view='thanks';else if(view==='thanks')view=SEQ.length-1;else if(typeof view==='number'&&view>0)view=view-1;render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'&&!e.target.closest('button')&&e.target.tagName!=='SELECT')go()});
