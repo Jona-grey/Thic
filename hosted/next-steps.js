@@ -4,11 +4,12 @@
   if(window.__thicNext)return;window.__thicNext=1;
   var URL='https://script.google.com/macros/s/AKfycbxxSk5ChY_2IOwKLvHsR5dAWggNEzihitlkmk6qtbLzAjQ3NU7S0I8xSpT4mXGAJygl9A/exec',KEY='thick-phase-one';
   function me(){try{return (window.THIC_AUTH&&THIC_AUTH.user&&THIC_AUTH.user.person)||localStorage.getItem('thic-me')||'Chef Beeta'}catch(e){return 'Chef Beeta'}}
+  function preview(){try{return !!window.THIC_VIEWAS||!!window.THIC_NEXT_DEMO}catch(e){return false}}
   function isJona(){try{return !window.THIC_VIEWAS&&THIC_AUTH.user.role==='admin'}catch(e){return false}}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function getAsks(){return fetch(URL+'?key='+KEY+'&action=board&name=asks&t='+Date.now()).then(function(r){return r.json()}).then(function(d){return d&&d.ok&&d.data?JSON.parse(d.data):[]}).catch(function(){return null})}
-  function save(item){return fetch(URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,action:'merge',name:'asks',items:[item]})}).then(function(r){return r.json()}).then(function(d){if(!d||d.ok===false)throw 0;return d})}
-  function note(title,detail){try{fetch(URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,action:'notify',who:me(),title:title,detail:detail})})}catch(e){}}
+  function save(item){if(preview())return Promise.resolve({ok:true});return fetch(URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,action:'merge',name:'asks',items:[item]})}).then(function(r){return r.json()}).then(function(d){if(!d||d.ok===false)throw 0;return d})}
+  function note(title,detail){if(preview())return;try{fetch(URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,action:'notify',who:me(),title:title,detail:detail})})}catch(e){}}
   var DK='thic-next-draft';function drafts(){try{return JSON.parse(localStorage.getItem(DK)||'{}')}catch(e){return {}}}function setDraft(id,v){var d=drafts();d[id]=v;try{localStorage.setItem(DK,JSON.stringify(d))}catch(e){}}
   var css='#thx{position:fixed;inset:0;z-index:2147482000;background:#fff;color:#111;font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow:auto;-webkit-overflow-scrolling:touch}'+
   '#thx .in{max-width:640px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 22px 40px;min-height:100%;display:flex;flex-direction:column}'+
@@ -26,7 +27,7 @@
     var box=document.createElement('div');box.id='thx';document.body.appendChild(box);var prevOv=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
     var i=0,total=list.length;
     function close(){box.remove();st.remove();document.documentElement.style.overflow=prevOv}
-    function intro(){box.innerHTML='<div class="in"><span class="k">thic. · your next steps</span><div class="bar"><i style="width:0"></i></div><h1>Hi Chef. '+total+' quick thing'+(total>1?'s':'')+' before you go in.</h1><p class="h">These keep thic. moving. Answer each one to unlock the next. Everything saves as you go, on any device.</p><div class="sp"></div><div class="row"><button class="go" id="thxs">Start</button></div></div>';box.querySelector('#thxs').onclick=show}
+    function intro(){box.innerHTML=(preview()?'<div style="background:#FF4D1A;color:#fff;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;padding:8px 14px;text-align:center">Preview as Chef Beeta · nothing saves</div>':'')+'<div class="in"><span class="k">thic. · your next steps</span><div class="bar"><i style="width:0"></i></div><h1>Hi Chef. '+total+' quick thing'+(total>1?'s':'')+' before you go in.</h1><p class="h">These keep thic. moving. Answer each one to unlock the next. Everything saves as you go, on any device.</p><div class="sp"></div><div class="row"><button class="go" id="thxs">Start</button></div></div>';box.querySelector('#thxs').onclick=show}
     function show(){var a=list[i],d=drafts()[a.id];var val=d!=null?d:(a.status==='later'?'':(a.answer||''));
       box.innerHTML='<div class="in"><span class="k">'+(i+1)+' of '+total+(a.tag?' · '+esc(a.tag):'')+'</span><div class="bar"><i style="width:'+Math.round(i/total*100)+'%"></i></div>'+
       '<h1>'+esc(a.q)+'</h1>'+(a.help?'<p class="h">'+esc(a.help)+'</p>':'')+(a.link?'<a class="open" href="'+esc(a.link)+'" target="_blank">'+esc(a.linkLabel||'Open')+' ↗</a>':'')+
