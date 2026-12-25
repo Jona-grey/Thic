@@ -15,6 +15,7 @@
   if(TEST&&!sessionStorage.getItem('thic-nt-test-reset')){try{sessionStorage.setItem('thic-nt-test-reset','1');Object.keys(localStorage).forEach(function(k){if(k.indexOf('thic-nt-test-')===0)localStorage.removeItem(k)});['thic-voice1','thic-voice1-signoff','thic-family1'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}}
   function user(){try{return window.THIC_AUTH&&THIC_AUTH.user||null}catch(e){return null}}
   function isAdmin(){var u=user();return !!(u&&u.role==='admin'&&!window.THIC_VIEWAS)}
+  var INV=/[?&]invite=/.test(location.search); /* Chef Beeta's own sign-up link */
   function isBeeta(){var u=user();return !!(u&&(u.role==='approver'||u.person==='Beeta'))}
   function beetaMode(){return TEST||(isBeeta()&&!isAdmin())}
   var PREVIEW=false; /* set when Jona opens her list from the menu */
@@ -197,7 +198,7 @@
   function closeTour(){FS=null;clearTimeout(window.__ntAu);clearInterval(window.__ntTp);var t=$('nt-tour');if(t)t.remove()}
 
   /* ---------------- tour step 2: badge on the sign-in box ---------------- */
-  function step2Badge(){var a=$('thicAuth');if(!a||a.hidden||$('nt-s2'))return;var box=a.querySelector('.ta-body')||a.querySelector('.ta-box');if(!box)return;var b=document.createElement('div');b.id='nt-s2';b.innerHTML='<b>Step 2 of 3</b> · Sign in with Google';box.insertBefore(b,box.firstChild)}
+  function step2Badge(){if(!(TEST||INV))return;var a=$('thicAuth');if(!a||a.hidden||$('nt-s2'))return;var box=a.querySelector('.ta-body')||a.querySelector('.ta-box');if(!box)return;var b=document.createElement('div');b.id='nt-s2';b.innerHTML='<b>Step 2 of 3</b> · Sign in with Google';box.insertBefore(b,box.firstChild)}
 
   /* ---------------- tour step 3: coach on the cloche ---------------- */
   function coach(){if($('nt-coach'))return;var fab=$('czFab');if(!fab)return;mount();var c=document.createElement('div');c.id='nt-coach';
@@ -344,7 +345,7 @@
   (function quietOldTour(){var k=0;(function q(){k++;var u=user();if(u&&isBeeta()&&!isAdmin()&&u.username){lss('thic-wholetour-'+u.username,'done');return}if(k<400)setTimeout(q,100)})()})();
   function boot(){
     /* step 1: only on a phone, in the browser, before it’s been done */
-    if(phone&&!standalone&&!lsg(P+'t1')&&(TEST||!user())){tourStep1()}
+    if(phone&&!standalone&&!lsg(P+'t1')&&(TEST||(INV&&!user()))){tourStep1()}
     var n=0,started=false;(function wait(){n++;step2Badge();
       if(beetaMode()&&$('czFab')&&document.querySelector('.sd-tabs .sd-t')){
         if(!started){started=true;loadTasks().then(function(){wireCloche();count();if(!ACCTS)Promise.all([getB('accounts'),getB('drops')]).then(function(r){ACCTS=r});open_().forEach(function(t){if(t.doc)loadDoc(t.doc).catch(function(){})});
