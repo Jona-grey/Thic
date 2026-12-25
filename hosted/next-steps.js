@@ -306,7 +306,7 @@
   var cur=null,DOCCACHE={};
   function hook(){return '<style>.draft{display:none!important}#backbar,.bk{display:none!important}</style><script>try{var F=window.fetch;window.fetch=function(u,o){try{var j=JSON.parse(o&&o.body||"{}");if(j.action==="notify"){if(parent.__ntNoSave&&parent.__ntNoSave()){parent.postMessage({thicDone:1},"*");return Promise.resolve({json:function(){return {ok:true}}})}return F.apply(this,arguments).then(function(r){parent.postMessage({thicDone:1},"*");return r})}}catch(e){}return F.apply(this,arguments)}}catch(e){}<\/script>'}
   window.__ntNoSave=noSave;
-  function loadDoc(f){if(DOCCACHE[f])return Promise.resolve(DOCCACHE[f]);return fetch(RAW+f+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){DOCCACHE[f]=h;return h})}
+  function loadDoc(f,tries){tries=tries||0;if(DOCCACHE[f])return Promise.resolve(DOCCACHE[f]);return fetch(RAW+f+'?t='+Math.floor(Date.now()/60000)+'-'+tries,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){DOCCACHE[f]=h;return h}).catch(function(e){if(tries<2)return new Promise(function(res){setTimeout(res,1500)}).then(function(){return loadDoc(f,tries+1)});throw e})}
   function ov(h,p,btn,cb){var o=$('nt-rov');o.innerHTML=(h?'<h3>'+h+'</h3>':'')+(p?'<p>'+p+'</p>':'')+(btn?'<button id="nt-ovb" class="acc">'+btn+'</button>':'');o.classList.add('on');if(btn)$('nt-ovb').onclick=function(){o.classList.remove('on');cb&&cb()}}
   function ovOff(){$('nt-rov').classList.remove('on')}
   function fwin(){try{return $('nt-rframe').contentWindow}catch(e){return null}}
@@ -344,7 +344,7 @@
     if(phone&&!standalone&&!lsg(P+'t1')&&(TEST||!user())){tourStep1()}
     var n=0,started=false;(function wait(){n++;step2Badge();
       if(beetaMode()&&$('czFab')&&document.querySelector('.sd-tabs .sd-t')){
-        if(!started){started=true;loadTasks().then(function(){wireCloche();count();
+        if(!started){started=true;loadTasks().then(function(){wireCloche();count();if(!ACCTS)Promise.all([getB('accounts'),getB('drops')]).then(function(r){ACCTS=r});open_().forEach(function(t){if(t.doc)loadDoc(t.doc).catch(function(){})});
           if(!$('nt-tour')&&!lsg(P+'coach'))coach();})}
         if(started&&!$('nt-tour')&&!lsg(P+'coach')&&!$('nt-coach')&&TASKS.length)coach()}
       if(n<600)setTimeout(wait,700)})()}
