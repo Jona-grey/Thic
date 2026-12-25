@@ -339,6 +339,8 @@
   /* ---------------- boot ---------------- */
   function afterTour(){/* nothing else: the coach waits for sign-in */}
   window.thicNextSteps=function(){PREVIEW=!TEST;loadTasks().then(function(){wireCloche();openP()})};
+  /* the old whole-dashboard tour no longer auto-starts for Beeta: the 3-step tour replaces it */
+  (function quietOldTour(){var k=0;(function q(){k++;var u=user();if(u&&!isAdmin()&&u.username){lss('thic-wholetour-'+u.username,'done');return}if(k<400)setTimeout(q,100)})()})();
   function boot(){
     /* step 1: only on a phone, in the browser, before it’s been done */
     if(phone&&!standalone&&!lsg(P+'t1')&&(TEST||!user())){tourStep1()}
