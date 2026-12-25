@@ -15,7 +15,8 @@
   if(TEST&&!sessionStorage.getItem('thic-nt-test-reset')){try{sessionStorage.setItem('thic-nt-test-reset','1');Object.keys(localStorage).forEach(function(k){if(k.indexOf('thic-nt-test-')===0)localStorage.removeItem(k)});['thic-voice1','thic-voice1-signoff','thic-family1'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}}
   function user(){try{return window.THIC_AUTH&&THIC_AUTH.user||null}catch(e){return null}}
   function isAdmin(){var u=user();return !!(u&&u.role==='admin'&&!window.THIC_VIEWAS)}
-  function beetaMode(){return TEST||(!!user()&&!isAdmin())}
+  function isBeeta(){var u=user();return !!(u&&(u.role==='approver'||u.person==='Beeta'))}
+  function beetaMode(){return TEST||(isBeeta()&&!isAdmin())}
   var PREVIEW=false; /* set when Jona opens her list from the menu */
   function noSave(){return TEST||PREVIEW||isAdmin()||!!window.THIC_VIEWAS}
   function me(){var u=user();return (u&&u.person)||lsg('thic-me')||'Chef Beeta'}
@@ -340,7 +341,7 @@
   function afterTour(){/* nothing else: the coach waits for sign-in */}
   window.thicNextSteps=function(){PREVIEW=!TEST;loadTasks().then(function(){wireCloche();openP()})};
   /* the old whole-dashboard tour no longer auto-starts for Beeta: the 3-step tour replaces it */
-  (function quietOldTour(){var k=0;(function q(){k++;var u=user();if(u&&!isAdmin()&&u.username){lss('thic-wholetour-'+u.username,'done');return}if(k<400)setTimeout(q,100)})()})();
+  (function quietOldTour(){var k=0;(function q(){k++;var u=user();if(u&&isBeeta()&&!isAdmin()&&u.username){lss('thic-wholetour-'+u.username,'done');return}if(k<400)setTimeout(q,100)})()})();
   function boot(){
     /* step 1: only on a phone, in the browser, before it’s been done */
     if(phone&&!standalone&&!lsg(P+'t1')&&(TEST||!user())){tourStep1()}
