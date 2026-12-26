@@ -16,6 +16,7 @@
   function user(){try{return window.THIC_AUTH&&THIC_AUTH.user||null}catch(e){return null}}
   function isAdmin(){var u=user();return !!(u&&u.role==='admin'&&!window.THIC_VIEWAS)}
   var INV=/[?&]invite=/.test(location.search); /* Chef Beeta's own sign-up link */
+  try{if(INV&&!(window.THIC_AUTH&&THIC_AUTH.user)){Object.keys(localStorage).forEach(function(k){if(/^thic-nt-(?!test-)/.test(k))localStorage.removeItem(k)})}}catch(e){} /* a sign-up link always starts the steps fresh */
   function isBeeta(){var u=user();return !!(u&&(u.role==='approver'||u.person==='Beeta'))}
   function isTester(){var u=user();return !!(u&&/^tokyo$/i.test(u.person||''))} /* Tokyo tests Beeta's list; her answers save on their own */
   function beetaMode(){return TEST||((isBeeta()||isTester())&&!isAdmin())}
