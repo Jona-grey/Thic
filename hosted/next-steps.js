@@ -201,9 +201,11 @@
   function step2Badge(){if(!(TEST||INV))return;var a=$('thicAuth');if(!a||a.hidden||$('nt-s2'))return;var box=a.querySelector('.ta-body')||a.querySelector('.ta-box');if(!box)return;var b=document.createElement('div');b.id='nt-s2';b.innerHTML='<b>Step 2 of 3</b> · Sign in with Google';box.insertBefore(b,box.firstChild)}
 
   /* ---------------- tour step 3: coach on the cloche ---------------- */
-  function coach(){if($('nt-coach'))return;var fab=$('czFab');if(!fab)return;mount();var c=document.createElement('div');c.id='nt-coach';
+  function readyForCoach(){var a=$('thicAuth');return !!user()&&(!a||a.hidden)&&!document.querySelector('.sd-tour-card')}
+  function coach(){if($('nt-coach')||!readyForCoach())return;var fab=$('czFab');if(!fab)return;mount();var c=document.createElement('div');c.id='nt-coach';
     c.innerHTML='<div class="hole"></div><div class="say"><div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div><span class="k">Step 3 of 3</span><h2>Tap the cloche.</h2><p>Every time Jona texts you a link, open thic. and tap the cloche. It shows what’s new and anything that needs you.</p></div><div class="arr">&#8595;</div><div class="ring"></div>';
-    root.appendChild(c);place();window.addEventListener('resize',place);
+    root.appendChild(c);place();window.addEventListener('resize',place);var pi=setInterval(function(){if(!c.parentNode){clearInterval(pi);return}place()},250);
+    [c.querySelector('.ring'),c.querySelector('.hole')].forEach(function(x){x.style.pointerEvents='auto';x.style.cursor='pointer';x.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();uncoach();openP()})});
     function place(){var r=fab.getBoundingClientRect(),pad=8,h=c.querySelector('.hole'),g=c.querySelector('.ring'),a=c.querySelector('.arr'),s=c.querySelector('.say');
       h.style.left=(r.left-pad)+'px';h.style.top=(r.top-pad)+'px';h.style.width=h.style.height=(r.width+pad*2)+'px';
       g.style.left=(r.left-pad)+'px';g.style.top=(r.top-pad)+'px';g.style.width=g.style.height=(r.width+pad*2)+'px';
@@ -212,7 +214,8 @@
 
   /* ---------------- data ---------------- */
   var TASKS=[],STATUS=null,S={i:0,seen:{},wopen:false},ACCTS=null;
-  function loadTasks(){return getB('asks').then(function(all){all=all||[];STATUS=all.filter(function(a){return a&&a.id==='_status'})[0]||null;
+  var LOADED=false;
+  function loadTasks(){return getB('asks').then(function(all){if(all===null){if(!LOADED)setTimeout(function(){loadTasks().then(function(){count();if($('nt-pan')&&$('nt-pan').classList.contains('on'))render()})},3000);return TASKS}LOADED=true;STATUS=all.filter(function(a){return a&&a.id==='_status'})[0]||null;
     TASKS=all.filter(function(a){return a&&!a.x&&a.v2&&a.id!=='_status'}).sort(function(a,b){return (a.order||0)-(b.order||0)});
     if(TEST){TASKS=TASKS.map(function(t){var c=Object.assign({},t);var dk=lsg(P+'done-'+t.id);c.status=dk?'answered':'open';return c})}
     return TASKS})}
@@ -233,7 +236,7 @@
     $('nt-pclose').onclick=closeP;sc.onclick=closeP;
     var r=document.createElement('div');r.id='nt-rd';r.innerHTML='<div class="top"><button id="nt-rback">&#8592; Back</button><b id="nt-rtitle"></b></div><div class="fw"><iframe id="nt-rframe" title="Document"></iframe><div id="nt-rov"></div></div><div class="bot" id="nt-rbot"></div>';root.appendChild(r);
     $('nt-rback').onclick=function(){closeR(false)}}
-  function openP(){ensurePanel();render();$('nt-scrim').classList.add('on');$('nt-pan').classList.add('on')}
+  function openP(){ensurePanel();render();loadTasks().then(function(){count();var r=document.querySelector('#nt-pan .rw,#nt-pan .exp,#nt-rd.on');if(!r&&$('nt-pan').classList.contains('on'))render()});$('nt-scrim').classList.add('on');$('nt-pan').classList.add('on')}
   function closeP(){if(!$('nt-pan'))return;$('nt-scrim').classList.remove('on');$('nt-pan').classList.remove('on')}
   function count(){badge();var n=total(),d=n-open_().length;if($('nt-pbar'))$('nt-pbar').style.width=(n?d/n*100:0)+'%'}
   function where(){var n=open_().length,o=S.wopen,s=STATUS||{};
@@ -242,6 +245,7 @@
   function clearOver(){root.querySelectorAll('#nt-pan .rw,#nt-pan .exp').forEach(function(x){x.remove()})}
   function render(anim){var L=open_(),b=$('nt-pbd');count();clearOver();
     var foot='<div class="more"><button class="link" id="nt-seeall">Close and see the dashboard</button><button class="link" id="nt-drop">Drop something for Jona</button></div>';
+    if(!LOADED){$('nt-phk').innerHTML='Needs you';b.innerHTML='<div class="card"><h2>Loading your list…</h2><p class="s">One second. If this stays, check your connection.</p></div>'+foot;wireFoot();return}
     if(!L.length){$('nt-phk').innerHTML='All caught up';b.innerHTML=where()+allDone()+foot;wireWhere();wireDone();wireFoot();return}
     if(S.i>=L.length)S.i=0;var t=L[S.i];
     $('nt-phk').innerHTML='Needs you · <b>'+(total()-L.length+1)+'</b> of '+total();
@@ -287,7 +291,8 @@
     chk();sub.onclick=function(){sub.disabled=true;var parts=[ta.value.trim()];if(X.tj)parts.push('Texting it to Jona.');if(X.voice)parts.push('Voice note: '+X.voice);if(X.link)parts.push('Link: '+X.link);
       complete(t,parts.filter(Boolean).join('\n')).then(function(){lss(P+'draft-'+t.id,null)})}}
   function wireStores(t){var sub=$('nt-sub'),stx=$('nt-st'),wrap=$('nt-stores'),v={},notes={};
-    (ACCTS?Promise.resolve(ACCTS):Promise.all([getB('accounts'),getB('drops')]).then(function(r){ACCTS=r;return r})).then(function(r){
+    (ACCTS&&ACCTS[0]&&ACCTS[0].length?Promise.resolve(ACCTS):Promise.all([getB('accounts'),getB('drops')]).then(function(r){if(r[0]&&r[0].length)ACCTS=r;return r})).then(function(r){
+      if(!r[0]||!r[0].filter(function(x){return x&&!x.x}).length){wrap.innerHTML='<p class="s">Couldn’t load your stores just now.</p><button class="go" id="nt-sretry">Try again</button>';sub.disabled=true;$('nt-sretry').onclick=function(){wrap.innerHTML='<p class="s">Loading your stores…</p>';wireStores(t)};return}
       var acc=(r[0]||[]).filter(function(x){return x&&!x.x&&x.active!==false}),dr=(r[1]||[]).filter(function(x){return x&&!x.x});
       function info(x){var L=dr.filter(function(d){return d.acct===x.id}).sort(function(p,q){return p.date<q.date?1:-1});if(!L.length)return 'No drops logged yet';var dt=new Date(L[0].date+'T12:00:00');return L.length+' drop'+(L.length>1?'s':'')+' · last one '+dt.toLocaleDateString([], {month:'short',day:'numeric'})}
       function row(x){var m=/machine/i.test(x.type||''),nm=String(x.name||'').replace(/^Machine\s*·\s*/,'');return '<div class="acc2" data-a="'+esc(x.id)+'" data-n="'+esc(nm)+'"><b>'+esc(nm)+'</b><small>'+esc(m?'Sales will come from the vending portal':info(x))+'</small><div class="tg"><button data-v="ok">Looks right</button><button data-v="fix">Fix it</button></div></div>'}
@@ -343,14 +348,16 @@
   window.thicNextSteps=function(){PREVIEW=!TEST;loadTasks().then(function(){wireCloche();openP()})};
   /* the old whole-dashboard tour no longer auto-starts for Beeta: the 3-step tour replaces it */
   (function quietOldTour(){var k=0;(function q(){k++;var u=user();if(u&&isBeeta()&&!isAdmin()&&u.username){lss('thic-wholetour-'+u.username,'done');return}if(k<400)setTimeout(q,100)})()})();
+  function killOldTour(){var k=document.querySelector('.sd-tour-card');if(!k||!/Welcome to your thic dashboard|quick tour/i.test(k.textContent))return;var u=user();if(u&&u.username)lss('thic-wholetour-'+u.username,'done');var sk=k.querySelector('.sk');if(sk)sk.click();var k2=document.querySelector('.sd-tour-card');if(k2){document.querySelectorAll('.sd-tour-card,.sd-tour-dim,.sd-tour-hole').forEach(function(x){x.remove()})}}
   function boot(){
     /* step 1: only on a phone, in the browser, before it’s been done */
     if(phone&&!standalone&&!lsg(P+'t1')&&(TEST||(INV&&!user()))){tourStep1()}
-    var n=0,started=false;(function wait(){n++;step2Badge();
+    var n=0,started=false;(function wait(){n++;step2Badge();if(beetaMode())killOldTour();
       if(beetaMode()&&$('czFab')&&document.querySelector('.sd-tabs .sd-t')){
-        if(!started){started=true;loadTasks().then(function(){wireCloche();count();if(!ACCTS)Promise.all([getB('accounts'),getB('drops')]).then(function(r){ACCTS=r});open_().forEach(function(t){if(t.doc)loadDoc(t.doc).catch(function(){})});
+        if(!started){started=true;loadTasks().then(function(){wireCloche();count();if(!ACCTS)Promise.all([getB('accounts'),getB('drops')]).then(function(r){if(r[0]&&r[0].length)ACCTS=r});open_().forEach(function(t){if(t.doc)loadDoc(t.doc).catch(function(){})});
           if(!$('nt-tour')&&!lsg(P+'coach'))coach();})}
+        if(started&&!TASKS.length&&n%12===0)loadTasks().then(count);
         if(started&&!$('nt-tour')&&!lsg(P+'coach')&&!$('nt-coach')&&TASKS.length)coach()}
-      if(n<600)setTimeout(wait,700)})()}
+      if(n<1200)setTimeout(wait,350)})()}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
