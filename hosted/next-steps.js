@@ -17,14 +17,16 @@
   function isAdmin(){var u=user();return !!(u&&u.role==='admin'&&!window.THIC_VIEWAS)}
   var INV=/[?&]invite=/.test(location.search); /* Chef Beeta's own sign-up link */
   function isBeeta(){var u=user();return !!(u&&(u.role==='approver'||u.person==='Beeta'))}
-  function beetaMode(){return TEST||(isBeeta()&&!isAdmin())}
+  function isTester(){var u=user();return !!(u&&/^tokyo$/i.test(u.person||''))} /* Tokyo tests Beeta's list; her answers save on their own */
+  function beetaMode(){return TEST||((isBeeta()||isTester())&&!isAdmin())}
+  function nm(){return isTester()?'Tokyo':'Beeta'}
   var PREVIEW=false; /* set when Jona opens her list from the menu */
   function noSave(){return TEST||PREVIEW||isAdmin()||!!window.THIC_VIEWAS}
   function me(){var u=user();return (u&&u.person)||lsg('thic-me')||'Chef Beeta'}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function getB(n){return fetch(URL+'?key='+KEY+'&action=board&name='+n+'&t='+Date.now()).then(function(r){return r.json()}).then(function(d){return d&&d.ok&&d.data?JSON.parse(d.data):[]}).catch(function(){return null})}
-  function save(item){if(noSave())return Promise.resolve({ok:true});return fetch(URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,action:'merge',name:'asks',items:[item]})}).then(function(r){return r.json()}).then(function(d){if(!d||d.ok===false)throw 0;return d})}
-  function note(title,detail){if(noSave())return;try{fetch(URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,action:'notify',who:me(),title:title,detail:detail})})}catch(e){}}
+  function save(item){if(noSave())return Promise.resolve({ok:true});if(isTester())item={id:'tokyo-'+item.id,x:true,tester:'Tokyo Lucy',task:item.id,tag:item.tag||'',title:item.title||item.q||'',answer:item.answer,by:'Tokyo',at:item.at,u:item.u};return fetch(URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,action:'merge',name:'asks',items:[item]})}).then(function(r){return r.json()}).then(function(d){if(!d||d.ok===false)throw 0;return d})}
+  function note(title,detail){if(noSave())return;try{fetch(URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,action:'notify',who:me(),title:(isTester()?'Tokyo test: ':'')+title,detail:detail})})}catch(e){}}
   var phone=/iPhone|iPod|Android/i.test(navigator.userAgent)||Math.min(screen.width,screen.height)<560;
   var standalone=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
   var chrome=/CriOS/.test(navigator.userAgent);
@@ -122,7 +124,7 @@
   '#ntx .acc2 .tg{display:flex;gap:6px;margin-top:8px;align-items:center}#ntx .acc2 .tg button{padding:8px 10px;font-size:10px}#ntx .acc2 textarea{min-height:56px;margin-top:8px;font-size:14px}#ntx .acc2.done{border-color:#bbb}',
   '#ntx .poke{display:inline-block;color:'+ACC+';font:900 18px/1 Inter,system-ui,sans-serif;animation:ntPoke .6s infinite;margin-right:2px}@keyframes ntPoke{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}',
   '#ntx .grp{margin:10px 0 6px}#ntx .nav{display:flex;justify-content:flex-end;margin-top:12px}#ntx .nav button{padding:8px 12px;font-size:10.5px}#ntx .more{margin-top:10px;text-align:center;display:flex;flex-direction:column;align-items:center}',
-  '#ntx .exp{position:absolute;inset:0;background:rgba(17,17,17,.84);color:#fff;z-index:19;display:flex;flex-direction:column;justify-content:center;padding:22px}#ntx .exp h3{font:900 24px/1.1 Inter,system-ui,sans-serif;margin:0 0 10px;color:#fff}#ntx .exp p{margin:0 0 18px;font-size:15px;color:#eee}#ntx .exp button{background:'+ACC+';border-color:'+ACC+';color:#fff;align-self:flex-start}',
+  '#ntx .exp{position:absolute;inset:0;background:rgba(17,17,17,.95);color:#fff;z-index:19;display:flex;flex-direction:column;justify-content:center;padding:22px}#ntx .exp h3{font:900 24px/1.1 Inter,system-ui,sans-serif;margin:0 0 10px;color:#fff}#ntx .exp p{margin:0 0 18px;font-size:15px;color:#eee}#ntx .exp button{background:'+ACC+';border-color:'+ACC+';color:#fff;align-self:flex-start}',
   '#ntx .rw{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff;background:linear-gradient(120deg,#FF4D1A,#D9F03C,#8E2BD0,#FF4D1A,#D9F03C);background-size:500% 500%;animation:ntRingbg 6s ease-in-out infinite}',
   '@keyframes ntRingbg{0%{background-position:0% 50%}33%{background-position:50% 50%}66%{background-position:100% 50%}100%{background-position:0% 50%}}',
   '#ntx .rw .kk{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase}#ntx .rw img{width:84px;height:auto;margin:16px auto 14px;animation:ntCup .6s cubic-bezier(.3,1.6,.5,1) both}@keyframes ntCup{from{transform:scale(0) rotate(-12deg)}to{transform:none}}',
@@ -217,6 +219,7 @@
   var LOADED=false;
   function loadTasks(){return getB('asks').then(function(all){if(all===null){if(!LOADED)setTimeout(function(){loadTasks().then(function(){count();if($('nt-pan')&&$('nt-pan').classList.contains('on'))render()})},3000);return TASKS}LOADED=true;STATUS=all.filter(function(a){return a&&a.id==='_status'})[0]||null;
     TASKS=all.filter(function(a){return a&&!a.x&&a.v2&&a.id!=='_status'}).sort(function(a,b){return (a.order||0)-(b.order||0)});
+    if(isTester()&&!TEST){var mine={};all.forEach(function(a){if(a&&a.tester&&a.task)mine[a.task]=1});TASKS=TASKS.concat([{id:'a-feedback',v2:1,order:99,extras:true,tag:'Your opinion',title:'What was confusing, slow or broken?',sub:'Anything you’d change before Beeta sees it. Be honest, it helps.',ph:'Type your thoughts',min:2}]).map(function(t){var c=Object.assign({},t);c.status=mine[t.id]?'answered':'open';return c})}
     if(TEST){TASKS=TASKS.map(function(t){var c=Object.assign({},t);var dk=lsg(P+'done-'+t.id);c.status=dk?'answered':'open';return c})}
     return TASKS})}
   function open_(){return TASKS.filter(function(t){return t.status!=='answered'})}
@@ -236,7 +239,7 @@
     $('nt-pclose').onclick=closeP;sc.onclick=closeP;
     var r=document.createElement('div');r.id='nt-rd';r.innerHTML='<div class="top"><button id="nt-rback">&#8592; Back</button><b id="nt-rtitle"></b></div><div class="fw"><iframe id="nt-rframe" title="Document"></iframe><div id="nt-rov"></div></div><div class="bot" id="nt-rbot"></div>';root.appendChild(r);
     $('nt-rback').onclick=function(){closeR(false)}}
-  function openP(){ensurePanel();render();loadTasks().then(function(){count();var r=document.querySelector('#nt-pan .rw,#nt-pan .exp,#nt-rd.on');if(!r&&$('nt-pan').classList.contains('on'))render()});$('nt-scrim').classList.add('on');$('nt-pan').classList.add('on')}
+  function openP(){ensurePanel();render();if(isTester()&&!TEST&&!lsg(P+'tw'))setTimeout(function(){explain('tw','Hi Tokyo.','Thanks for testing this for us. This is the checklist Beeta will use. Go through it like you’re her. Nothing you do changes anything for Beeta, and your answers only go to Jona. We really appreciate your opinion.','Let’s start',function(){lss(P+'tw','1')})},50);loadTasks().then(function(){count();var r=document.querySelector('#nt-pan .rw,#nt-pan .exp,#nt-rd.on');if(!r&&$('nt-pan').classList.contains('on'))render()});$('nt-scrim').classList.add('on');$('nt-pan').classList.add('on')}
   function closeP(){if(!$('nt-pan'))return;$('nt-scrim').classList.remove('on');$('nt-pan').classList.remove('on')}
   function count(){badge();var n=total(),d=n-open_().length;if($('nt-pbar'))$('nt-pbar').style.width=(n?d/n*100:0)+'%'}
   function where(){var n=open_().length,o=S.wopen,s=STATUS||{};
@@ -326,7 +329,7 @@
     loadDoc(t.doc).then(function(h){fr.srcdoc=h.replace(/<head>/i,'<head>'+hook())}).catch(function(){fr.srcdoc='<p style="font:16px system-ui;padding:24px">Couldn’t load this page. Check your connection and try again.</p>'});
     var m=t.mode;
     if(m==='approve'){ov('We already went over this.','Please tap Approve.');$('nt-rov').insertAdjacentHTML('beforeend','<div class="dnarr">&#8595;</div>');
-      approveBar(function(){$('nt-rbot').innerHTML='<p class="hint" style="text-align:center;margin:6px 0">Approved. Thank you.</p>';ov('Approved.','Thank you, Beeta.');autoscroll(3200,function(){finishR('Approved')})},function(n){finishR('Approved with changes:\n'+n)});setTimeout(function(){var a=root.querySelector('#nt-rov .dnarr'),b=$('nt-rapp');if(a&&b){var r=b.getBoundingClientRect(),R=$('nt-rov').getBoundingClientRect();a.style.left=(r.left+r.width/2-R.left)+'px'}},60)}
+      approveBar(function(){$('nt-rbot').innerHTML='<p class="hint" style="text-align:center;margin:6px 0">Approved. Thank you.</p>';ov('Approved.','Thank you, '+nm()+'.');autoscroll(3200,function(){finishR('Approved')})},function(n){finishR('Approved with changes:\n'+n)});setTimeout(function(){var a=root.querySelector('#nt-rov .dnarr'),b=$('nt-rapp');if(a&&b){var r=b.getBoundingClientRect(),R=$('nt-rov').getBoundingClientRect();a.style.left=(r.left+r.width/2-R.left)+'px'}},60)}
     else if(m==='voice'){$('nt-rbot').innerHTML='<div class="row"><button class="go" id="nt-jump">Take me to what’s left &#8595;</button></div>';
       $('nt-jump').onclick=function(){var w=fwin();if(w&&w.thicVoiceJump)w.thicVoiceJump()};
       ov('This is how thic. talks.','Please read this whole page and answer the questions at the bottom.','Got it',null)}
@@ -339,7 +342,7 @@
   window.addEventListener('message',function(e){if(e.data&&e.data.thicDone&&cur&&cur.mode==='voice'){var w=fwin(),txt='Signed off on the voice page.';setTimeout(function(){finishR(txt)},700)}});
 
   /* ---------------- all done ---------------- */
-  function allDone(){var s=STATUS||{};return '<div class="alldone"><div class="chk">&#10003;</div><h2>You’re all caught up.</h2><p>Thank you, Beeta. Jona has what he needs.</p>'+(s.next?'<p><b>What’s next:</b> '+esc(s.next)+'</p>':'')+'<button class="go big" id="nt-res" style="width:100%">See your results &#8594;</button><p style="color:#6b6b6b;font-size:13px;margin:12px 0 0">When something new needs you, the cloche shows a number. Just tap it.</p></div>'}
+  function allDone(){var s=STATUS||{};return '<div class="alldone"><div class="chk">&#10003;</div><h2>You’re all caught up.</h2><p>'+(isTester()?'Thank you, Tokyo. Your opinion really helps.':'Thank you, Beeta. Jona has what he needs.')+'</p>'+(s.next?'<p><b>What’s next:</b> '+esc(s.next)+'</p>':'')+'<button class="go big" id="nt-res" style="width:100%">See your results &#8594;</button><p style="color:#6b6b6b;font-size:13px;margin:12px 0 0">When something new needs you, the cloche shows a number. Just tap it.</p></div>'}
   function wireDone(){$('nt-res').onclick=function(){closeP();cur={doc:'thic-brief.html',mode:'read',tag:'Your results'};$('nt-rtitle').textContent='Your results';$('nt-rd').classList.add('on');ovOff();
     loadDoc('thic-brief.html').then(function(h){$('nt-rframe').srcdoc=h.replace(/<head>/i,'<head>'+hook())});$('nt-rbot').innerHTML='<div class="row"><button class="go" id="nt-rx">Back</button></div>';$('nt-rx').onclick=function(){closeR()}}}
 
@@ -347,7 +350,7 @@
   function afterTour(){/* nothing else: the coach waits for sign-in */}
   window.thicNextSteps=function(){PREVIEW=!TEST;loadTasks().then(function(){wireCloche();openP()})};
   /* the old whole-dashboard tour no longer auto-starts for Beeta: the 3-step tour replaces it */
-  (function quietOldTour(){var k=0;(function q(){k++;var u=user();if(u&&isBeeta()&&!isAdmin()&&u.username){lss('thic-wholetour-'+u.username,'done');return}if(k<400)setTimeout(q,100)})()})();
+  (function quietOldTour(){var k=0;(function q(){k++;var u=user();if(u&&(isBeeta()||isTester())&&!isAdmin()&&u.username){lss('thic-wholetour-'+u.username,'done');return}if(k<400)setTimeout(q,100)})()})();
   function killOldTour(){var k=document.querySelector('.sd-tour-card');if(!k||!/Welcome to your thic dashboard|quick tour/i.test(k.textContent))return;var u=user();if(u&&u.username)lss('thic-wholetour-'+u.username,'done');var sk=k.querySelector('.sk');if(sk)sk.click();var k2=document.querySelector('.sd-tour-card');if(k2){document.querySelectorAll('.sd-tour-card,.sd-tour-dim,.sd-tour-hole').forEach(function(x){x.remove()})}}
   function boot(){
     /* step 1: only on a phone, in the browser, before it’s been done */
