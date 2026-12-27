@@ -9,10 +9,10 @@
   var RAW='https://raw.githubusercontent.com/Jona-grey/thic/main/';
   var ACC='#FF4D1A';
   var TEST=/[?&]test=beeta/.test(location.search);
-  var GUEST=/[?&]go=beeta(&|$)/.test(location.search); /* Beeta's no-sign-in link: just her list */
+  var GUEST=/[?&]go=beeta(&|$)/.test(location.search),TRY=GUEST&&/[?&]try=1/.test(location.search); /* try=1: Jona's practice copy, nothing sends */ /* Beeta's no-sign-in link: just her list */
   function lsg(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function lss(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
-  var P=TEST?'thic-nt-test-':GUEST?'thic-nt-guest-':'thic-nt-';
+  var P=TEST?'thic-nt-test-':TRY?'thic-nt-try-':GUEST?'thic-nt-guest-':'thic-nt-';
   if(TEST&&!sessionStorage.getItem('thic-nt-test-reset')){try{sessionStorage.setItem('thic-nt-test-reset','1');Object.keys(localStorage).forEach(function(k){if(k.indexOf('thic-nt-test-')===0)localStorage.removeItem(k)});['thic-voice1','thic-voice1-signoff','thic-family1'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}}
   function user(){if(GUEST)return {person:'Beeta',name:'Chef Beeta',role:'approver',username:'beeta-link'};try{return window.THIC_AUTH&&THIC_AUTH.user||null}catch(e){return null}}
   function isAdmin(){var u=user();return !!(u&&u.role==='admin'&&!window.THIC_VIEWAS)}
@@ -23,7 +23,7 @@
   function beetaMode(){return TEST||((isBeeta()||isTester())&&!isAdmin())}
   function nm(){return isTester()?'Tokyo':'Beeta'}
   var PREVIEW=false; /* set when Jona opens her list from the menu */
-  function noSave(){if(GUEST)return false;return TEST||PREVIEW||isAdmin()||!!window.THIC_VIEWAS}
+  function noSave(){if(GUEST)return TRY;return TEST||PREVIEW||isAdmin()||!!window.THIC_VIEWAS}
   function me(){var u=user();return (u&&u.person)||lsg('thic-me')||'Chef Beeta'}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function getB(n){return fetch(URL+'?key='+KEY+'&action=board&name='+n+'&t='+Date.now()).then(function(r){return r.json()}).then(function(d){return d&&d.ok&&d.data?JSON.parse(d.data):[]}).catch(function(){return null})}
@@ -149,7 +149,7 @@
   var root,st;
   function $(id){return document.getElementById(id)}
   function mount(){if(root)return;st=document.createElement('style');st.textContent=css;document.head.appendChild(st);root=document.createElement('div');root.id='ntx';document.body.appendChild(root);
-    if(TEST){var tb=document.createElement('div');tb.id='nt-test';tb.textContent='Test mode · Beeta’s view · nothing saves';root.appendChild(tb)}}
+    if(TEST||TRY){var tb=document.createElement('div');tb.id='nt-test';tb.textContent=TRY?'Practice copy · nothing sends':'Test mode · Beeta’s view · nothing saves';root.appendChild(tb)}}
 
   /* ---------------- tour step 1: home screen film ---------------- */
   function I(d){return '<svg class="i" viewBox="0 0 24 24">'+d+'</svg>'}
@@ -363,7 +363,8 @@
   /* the old whole-dashboard tour no longer auto-starts for Beeta: the 3-step tour replaces it */
   (function quietOldTour(){var k=0;(function q(){k++;var u=user();if(u&&(isBeeta()||isTester())&&!isAdmin()&&u.username){lss('thic-wholetour-'+u.username,'done');return}if(k<400)setTimeout(q,100)})()})();
   function killOldTour(){var k=document.querySelector('.sd-tour-card');if(!k||!/Welcome to your thic dashboard|quick tour/i.test(k.textContent))return;var u=user();if(u&&u.username)lss('thic-wholetour-'+u.username,'done');var sk=k.querySelector('.sk');if(sk)sk.click();var k2=document.querySelector('.sd-tour-card');if(k2){document.querySelectorAll('.sd-tour-card,.sd-tour-dim,.sd-tour-hole').forEach(function(x){x.remove()})}}
-  function guestBoot(){mount();var st2=document.createElement('style');st2.textContent='#thicAuth,#czFab,#czSheet{display:none!important}body>*:not(#ntx){visibility:hidden!important}html,body{overflow:hidden!important}'+
+  function guestBoot(){if(TRY){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('thic-nt-try-')===0)localStorage.removeItem(k)})}catch(e){}}
+mount();var st2=document.createElement('style');st2.textContent='#thicAuth,#czFab,#czSheet{display:none!important}body>*:not(#ntx){visibility:hidden!important}html,body{overflow:hidden!important}'+
       '#nt-guest{position:fixed;inset:0;z-index:2147482000;background:#111 url('+RAW+'thic-bg-01-m.jpg) center/cover no-repeat;font-family:Inter,system-ui,sans-serif}'+
       '#nt-guest .top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 18px) 22px 40px;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0));color:#fff}'+
       '#nt-guest .top img{width:44px;height:44px;border-radius:11px;vertical-align:middle;margin-right:10px}#nt-guest .top b{font:900 22px/1 Inter,system-ui,sans-serif;vertical-align:middle}'+
