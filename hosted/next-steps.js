@@ -9,11 +9,12 @@
   var RAW='https://raw.githubusercontent.com/Jona-grey/thic/main/';
   var ACC='#FF4D1A';
   var TEST=/[?&]test=beeta/.test(location.search);
+  var GUEST=/[?&]go=beeta(&|$)/.test(location.search); /* Beeta's no-sign-in link: just her list */
   function lsg(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function lss(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
-  var P=TEST?'thic-nt-test-':'thic-nt-';
+  var P=TEST?'thic-nt-test-':GUEST?'thic-nt-guest-':'thic-nt-';
   if(TEST&&!sessionStorage.getItem('thic-nt-test-reset')){try{sessionStorage.setItem('thic-nt-test-reset','1');Object.keys(localStorage).forEach(function(k){if(k.indexOf('thic-nt-test-')===0)localStorage.removeItem(k)});['thic-voice1','thic-voice1-signoff','thic-family1'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}}
-  function user(){try{return window.THIC_AUTH&&THIC_AUTH.user||null}catch(e){return null}}
+  function user(){if(GUEST)return {person:'Beeta',name:'Chef Beeta',role:'approver',username:'beeta-link'};try{return window.THIC_AUTH&&THIC_AUTH.user||null}catch(e){return null}}
   function isAdmin(){var u=user();return !!(u&&u.role==='admin'&&!window.THIC_VIEWAS)}
   var INV=/[?&]invite=/.test(location.search); /* Chef Beeta's own sign-up link */
   try{if(INV&&!(window.THIC_AUTH&&THIC_AUTH.user)){Object.keys(localStorage).forEach(function(k){if(/^thic-nt-(?!test-)/.test(k))localStorage.removeItem(k)})}}catch(e){} /* a sign-up link always starts the steps fresh */
@@ -22,11 +23,11 @@
   function beetaMode(){return TEST||((isBeeta()||isTester())&&!isAdmin())}
   function nm(){return isTester()?'Tokyo':'Beeta'}
   var PREVIEW=false; /* set when Jona opens her list from the menu */
-  function noSave(){return TEST||PREVIEW||isAdmin()||!!window.THIC_VIEWAS}
+  function noSave(){if(GUEST)return false;return TEST||PREVIEW||isAdmin()||!!window.THIC_VIEWAS}
   function me(){var u=user();return (u&&u.person)||lsg('thic-me')||'Chef Beeta'}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function getB(n){return fetch(URL+'?key='+KEY+'&action=board&name='+n+'&t='+Date.now()).then(function(r){return r.json()}).then(function(d){return d&&d.ok&&d.data?JSON.parse(d.data):[]}).catch(function(){return null})}
-  function save(item){if(noSave())return Promise.resolve({ok:true});if(isTester())item={id:'tokyo-'+item.id,x:true,tester:'Tokyo Lucy',task:item.id,tag:item.tag||'',title:item.title||item.q||'',answer:item.answer,by:'Tokyo',at:item.at,u:item.u};return fetch(URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,action:'merge',name:'asks',items:[item]})}).then(function(r){return r.json()}).then(function(d){if(!d||d.ok===false)throw 0;return d})}
+  function save(item){if(noSave()||GUEST)return Promise.resolve({ok:true});if(isTester())item={id:'tokyo-'+item.id,x:true,tester:'Tokyo Lucy',task:item.id,tag:item.tag||'',title:item.title||item.q||'',answer:item.answer,by:'Tokyo',at:item.at,u:item.u};return fetch(URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,action:'merge',name:'asks',items:[item]})}).then(function(r){return r.json()}).then(function(d){if(!d||d.ok===false)throw 0;return d})}
   function note(title,detail){if(noSave())return;try{fetch(URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,action:'notify',who:me(),title:(isTester()?'Tokyo test: ':'')+title,detail:detail})})}catch(e){}}
   var phone=/iPhone|iPod|Android/i.test(navigator.userAgent)||Math.min(screen.width,screen.height)<560;
   var standalone=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
@@ -204,35 +205,44 @@
   function step2Badge(){if(!(TEST||INV))return;var a=$('thicAuth');if(!a||a.hidden||$('nt-s2'))return;var box=a.querySelector('.ta-body')||a.querySelector('.ta-box');if(!box)return;var b=document.createElement('div');b.id='nt-s2';b.innerHTML='<b>Step 2 of 3</b> · Sign in with Google';box.insertBefore(b,box.firstChild)}
 
   /* ---------------- tour step 3: coach on the cloche ---------------- */
-  function readyForCoach(){var a=$('thicAuth');return !!user()&&(!a||a.hidden)&&!document.querySelector('.sd-tour-card')}
-  function coach(){if($('nt-coach')||!readyForCoach())return;var fab=$('czFab');if(!fab)return;mount();var c=document.createElement('div');c.id='nt-coach';
-    c.innerHTML='<div class="hole"></div><div class="say"><div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div><span class="k">Step 3 of 3</span><h2>Tap the cloche.</h2><p>Every time Jona texts you a link, open thic. and tap the cloche. It shows what’s new and anything that needs you.</p></div><div class="arr">&#8595;</div><div class="ring"></div>';
+  function readyForCoach(){if(GUEST)return !!$('nt-gfab');var a=$('thicAuth');return !!user()&&(!a||a.hidden)&&!document.querySelector('.sd-tour-card')}
+  function coach(){if($('nt-coach')||!readyForCoach())return;var fab=FAB();if(!fab)return;mount();var c=document.createElement('div');c.id='nt-coach';
+    c.innerHTML='<div class="hole"></div><div class="say">'+(GUEST?'<span class="k">Hi Beeta</span><h2>Tap the cloche.</h2><p>Everything that needs you is inside, one at a time. It takes about 10 minutes.</p>':'<div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div><span class="k">Step 3 of 3</span><h2>Tap the cloche.</h2><p>Every time Jona texts you a link, open thic. and tap the cloche. It shows what’s new and anything that needs you.</p>')+'</div><div class="arr">&#8595;</div><div class="ring"></div>';
     root.appendChild(c);place();window.addEventListener('resize',place);var pi=setInterval(function(){if(!c.parentNode){clearInterval(pi);return}place()},250);
     [c.querySelector('.ring'),c.querySelector('.hole')].forEach(function(x){x.style.pointerEvents='auto';x.style.cursor='pointer';x.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();uncoach();openP()})});
     function place(){var r=fab.getBoundingClientRect(),pad=8,h=c.querySelector('.hole'),g=c.querySelector('.ring'),a=c.querySelector('.arr'),s=c.querySelector('.say');
       h.style.left=(r.left-pad)+'px';h.style.top=(r.top-pad)+'px';h.style.width=h.style.height=(r.width+pad*2)+'px';
       g.style.left=(r.left-pad)+'px';g.style.top=(r.top-pad)+'px';g.style.width=g.style.height=(r.width+pad*2)+'px';
       a.style.left=(r.left+r.width/2-16)+'px';a.style.top=(r.top-74)+'px';s.style.bottom=(window.innerHeight-r.top+90)+'px'}}
+  function FAB(){return GUEST?$('nt-gfab'):$('czFab')}
   function uncoach(){var c=$('nt-coach');if(c)c.remove();lss(P+'coach','done')}
 
   /* ---------------- data ---------------- */
   var TASKS=[],STATUS=null,S={i:0,seen:{},wopen:false},ACCTS=null;
   var LOADED=false;
-  function loadTasks(){return getB('asks').then(function(all){if(all===null){if(!LOADED)setTimeout(function(){loadTasks().then(function(){count();if($('nt-pan')&&$('nt-pan').classList.contains('on'))render()})},3000);return TASKS}LOADED=true;STATUS=all.filter(function(a){return a&&a.id==='_status'})[0]||null;
+  function loadTasks(){if(GUEST)return Promise.resolve(guestTasks());return getB('asks').then(function(all){if(all===null){if(!LOADED)setTimeout(function(){loadTasks().then(function(){count();if($('nt-pan')&&$('nt-pan').classList.contains('on'))render()})},3000);return TASKS}LOADED=true;STATUS=all.filter(function(a){return a&&a.id==='_status'})[0]||null;
     TASKS=all.filter(function(a){return a&&!a.x&&a.v2&&a.id!=='_status'}).sort(function(a,b){return (a.order||0)-(b.order||0)});
     if(isTester()&&!TEST){var mine={};all.forEach(function(a){if(a&&a.tester&&a.task)mine[a.task]=1});TASKS=TASKS.concat([{id:'a-feedback',v2:1,order:99,extras:true,tag:'Your opinion',title:'What was confusing, slow or broken?',sub:'Anything you’d change before Beeta sees it. Be honest, it helps.',ph:'Type your thoughts',min:2}]).map(function(t){var c=Object.assign({},t);c.status=mine[t.id]?'answered':'open';return c})}
     if(TEST){TASKS=TASKS.map(function(t){var c=Object.assign({},t);var dk=lsg(P+'done-'+t.id);c.status=dk?'answered':'open';return c})}
     return TASKS})}
+  function guestTasks(){LOADED=true;STATUS={x:true,jona:'your first design look, the BeetzEats logo and a quote for the café sign.',call:'Tue, Jan 5 at 2:30',next:'Jona brings your first design look to the next call, Tue, Jan 5. Nothing to prep.'};
+    TASKS=[{id:'a-brief',kind:'review',doc:'thic-brief.html',mode:'approve',tag:'Your brand brief',title:'Approve your one-page brief.',sub:'We went over this on our call. One tap and it’s done.',btn:'Open it',min:1},
+      {id:'a-voice',kind:'review',doc:'thic-voice-first-look.html',mode:'voice',tag:'How thic. talks',title:'Pick the lines that sound like thic.',sub:'Read the page, mark six short story lines, then tap Approved.',btn:'Start',min:4},
+      {id:'a-sales',tag:'Your stores',title:'Do your stores and drop days look right?',sub:'Check the Accounts tab on your dashboard. Type “Looks right”, or tell us what’s off.',ph:'Looks right, or what’s off',min:2},
+      {id:'a-beetz',tag:'BeetzEats',title:'In your words, what is BeetzEats now?',sub:'Just what it caters to. Type it, or paste a link.',ph:'Type or paste your answer',min:2},
+      {id:'a-access',tag:'Access',title:'How do we get into JotForm and your vending portal?',sub:'Add Jona as a user, or tell us what’s easiest.',ph:'Type your answer',min:2},
+      {id:'a-family',kind:'review',doc:'chef-beeta-brand-family.html',mode:'family',tag:'Your brand family',title:'See how your brands fit together.',q:'See how your brands fit together.',sub:'Chef Beeta, BeetzEats and thic. as one family, plus 6 quick questions.',btn:'Open it',min:4}
+    ].map(function(t){t.v2=1;t.status=lsg(P+'done-'+t.id)?'answered':'open';return t});return TASKS}
   function open_(){return TASKS.filter(function(t){return t.status!=='answered'})}
   function total(){return TASKS.length}
 
   /* ---------------- cloche + badge ---------------- */
   var wired=false;
-  function wireCloche(){if(wired)return;var fab=$('czFab');if(!fab)return;wired=true;
+  function wireCloche(){if(wired)return;var fab=FAB();if(!fab)return;wired=true;
     fab.addEventListener('click',function(e){if(!beetaMode()||fab.__ntPass)return;e.stopImmediatePropagation();e.preventDefault();if($('nt-coach'))uncoach();if($('nt-pan')&&$('nt-pan').classList.contains('on'))closeP();else openP()},true);
     setInterval(badge,1500);badge()}
-  function badge(){if(!beetaMode())return;var n=$('czN');if(!n)return;var k=open_().length;n.textContent=k||'';n.style.display=k?'flex':'none'}
-  function legacyDrop(){var fab=$('czFab');closeP();fab.__ntPass=1;fab.click();fab.__ntPass=0}
+  function badge(){if(!beetaMode())return;var n=GUEST?$('nt-gN'):$('czN');if(!n)return;var k=open_().length;n.textContent=k||'';n.style.display=k?'flex':'none'}
+  function legacyDrop(){var fab=FAB();closeP();fab.__ntPass=1;fab.click();fab.__ntPass=0}
 
   /* ---------------- panel ---------------- */
   function ensurePanel(){mount();if($('nt-pan'))return;var sc=document.createElement('div');sc.id='nt-scrim';root.appendChild(sc);
@@ -257,9 +267,9 @@
     b.scrollTop=0;requestAnimationFrame(function(){var c=$('nt-card');if(c){void c.offsetWidth;c.classList.remove('inr')}});
     if($('nt-next'))$('nt-next').onclick=function(){var c=$('nt-card');c.classList.add('out');setTimeout(function(){S.i=(S.i+1)%L.length;render(true)},250)};
     wireWhere();wireFoot();wire(t)}
-  function wireFoot(){$('nt-seeall').onclick=closeP;$('nt-drop').onclick=legacyDrop}
+  function wireFoot(){$('nt-seeall').onclick=closeP;$('nt-drop').onclick=legacyDrop;if(GUEST){$('nt-seeall').textContent='Close';$('nt-drop').style.display='none'}}
   function complete(t,answer){var it=Object.assign({},t,{status:'answered',answer:answer,by:me(),at:new Date().toISOString(),u:Date.now()});
-    return save(it).then(function(){note('Answered: '+(t.title||t.q),esc(answer).replace(/\n/g,'<br>'));if(TEST)lss(P+'done-'+t.id,'1');
+    return save(it).then(function(){note('Answered: '+(t.title||t.q),esc(answer).replace(/\n/g,'<br>'));if(TEST||GUEST)lss(P+'done-'+t.id,'1');
       TASKS=TASKS.map(function(x){return x.id===t.id?it:x});reward(t)}).catch(function(){alert('Couldn’t save just now. Check your connection and try again.')})}
   function reward(t){openP();count();clearOver();var r=document.createElement('div');r.className='rw';
     r.innerHTML='<span class="kk">'+esc(t.tag||'')+'</span><img src="'+CUPS[CUPN++%CUPS.length]+'" alt=""><div class="big">Great job.</div><p>'+(open_().length?'That’s one more off your list.':'That was the last one.')+'</p><button class="cbtn" id="nt-cbtn"><span class="a">&#10003; Task complete</span><span class="b">Continue <i>&#8594;</i></span></button>';
@@ -353,7 +363,21 @@
   /* the old whole-dashboard tour no longer auto-starts for Beeta: the 3-step tour replaces it */
   (function quietOldTour(){var k=0;(function q(){k++;var u=user();if(u&&(isBeeta()||isTester())&&!isAdmin()&&u.username){lss('thic-wholetour-'+u.username,'done');return}if(k<400)setTimeout(q,100)})()})();
   function killOldTour(){var k=document.querySelector('.sd-tour-card');if(!k||!/Welcome to your thic dashboard|quick tour/i.test(k.textContent))return;var u=user();if(u&&u.username)lss('thic-wholetour-'+u.username,'done');var sk=k.querySelector('.sk');if(sk)sk.click();var k2=document.querySelector('.sd-tour-card');if(k2){document.querySelectorAll('.sd-tour-card,.sd-tour-dim,.sd-tour-hole').forEach(function(x){x.remove()})}}
+  function guestBoot(){mount();var st2=document.createElement('style');st2.textContent='#thicAuth,#czFab,#czSheet{display:none!important}body>*:not(#ntx){visibility:hidden!important}html,body{overflow:hidden!important}'+
+      '#nt-guest{position:fixed;inset:0;z-index:2147482000;background:#111 url('+RAW+'thic-bg-01-m.jpg) center/cover no-repeat;font-family:Inter,system-ui,sans-serif}'+
+      '#nt-guest .top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 18px) 22px 40px;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0));color:#fff}'+
+      '#nt-guest .top img{width:44px;height:44px;border-radius:11px;vertical-align:middle;margin-right:10px}#nt-guest .top b{font:900 22px/1 Inter,system-ui,sans-serif;vertical-align:middle}'+
+      '#ntx #nt-gfab{position:fixed;right:22px;bottom:calc(env(safe-area-inset-bottom) + 26px);width:76px;height:76px;border-radius:50%!important;background:#fff;border:2px solid #111;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2147483060;padding:0}'+
+      '#nt-gfab svg{width:46px;height:46px}#nt-gN{position:absolute;top:-6px;right:-6px;min-width:26px;height:26px;border-radius:13px;background:'+ACC+';color:#fff;font:800 14px/26px Inter,system-ui,sans-serif;display:none;align-items:center;justify-content:center;border:2px solid #111}';
+    document.head.appendChild(st2);
+    var g=document.createElement('div');g.id='nt-guest';g.innerHTML='<div class="top"><img src="'+ICON+'" alt=""><b>thic.</b></div>';
+    var f=document.createElement('button');f.id='nt-gfab';f.setAttribute('aria-label','Open your list');
+    f.innerHTML='<svg viewBox="0 0 64 64" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 44h44M6 50h52"/><path d="M14 44a18 18 0 0 1 36 0"/><path d="M32 22v-4M28 18h8"/></svg><span id="nt-gN"></span>';
+    root.appendChild(g);root.appendChild(f);
+    loadTasks();wireCloche();count();open_().forEach(function(t){if(t.doc)loadDoc(t.doc).catch(function(){})});
+    if(!lsg(P+'coach'))setTimeout(coach,400)}
   function boot(){
+    if(GUEST){guestBoot();return}
     /* step 1: only on a phone, in the browser, before it’s been done */
     if(phone&&!standalone&&!lsg(P+'t1')&&(TEST||(INV&&!user()))){tourStep1()}
     var n=0,started=false;(function wait(){n++;step2Badge();if(beetaMode())killOldTour();
