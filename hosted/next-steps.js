@@ -228,7 +228,7 @@
   function guestTasks(){LOADED=true;STATUS={x:true,jona:'your first design look, the BeetzEats logo and a quote for the café sign.',call:'Tue, Jan 5 at 2:30',next:'Jona brings your first design look to the next call, Tue, Jan 5. Nothing to prep.'};
     TASKS=[{id:'a-brief',kind:'review',doc:'thic-brief.html',mode:'approve',tag:'Your brand brief',title:'Approve your one-page brief.',sub:'We went over this on our call. One tap and it’s done.',btn:'Open it',min:1},
       {id:'a-voice',kind:'review',doc:'thic-voice-first-look.html',mode:'voice',tag:'How thic. talks',title:'Pick the lines that sound like thic.',sub:'Read the page, mark six short story lines, then tap Approved.',btn:'Start',min:4},
-      {id:'a-sales',tag:'Your stores',title:'Do your stores and drop days look right?',sub:'Any stores added, dropped or changed lately? Type “Looks right”, or tell us what changed.',ph:'Looks right, or what’s off',min:2},
+      {id:'a-sales',kind:'yesno',tag:'Your stores',title:'Are your stores and drop days still the same?',sub:'One tap if nothing’s changed. If a store was added, dropped or moved days, tell us.',ph:'What changed? Store name and what’s different.',min:1},
       {id:'a-beetz',tag:'BeetzEats',title:'In your words, what is BeetzEats now?',sub:'Just what it caters to. Type it, or paste a link.',ph:'Type or paste your answer',min:2},
       {id:'a-access',tag:'Access',title:'How do we get into JotForm and your vending portal?',sub:'Add Jona as a user, or tell us what’s easiest.',ph:'Type your answer',min:2},
       {id:'a-family',kind:'review',doc:'chef-beeta-brand-family.html',mode:'family',tag:'Your brand family',title:'See how your brands fit together.',q:'See how your brands fit together.',sub:'Chef Beeta, BeetzEats and thic. as one family, plus 6 quick questions.',btn:'Open it',min:4}
@@ -281,10 +281,13 @@
   /* ---------------- cards ---------------- */
   function card(t){var h='<span class="tag">'+esc(t.tag||'')+'</span><h2>'+esc(t.title||t.q)+'</h2>'+(t.sub?'<p class="s">'+esc(t.sub)+'</p>':'')+(t.min?'<div class="time">About '+t.min+' min</div>':'');
     if(t.kind==='review')return h+'<button class="go big" id="nt-openr">'+esc(t.btn||'Open it')+' &#8594;</button>';
+    if(t.kind==='yesno')return h+'<button class="go big" id="nt-yes">Yes, nothing’s changed</button><button class="big" id="nt-no" style="width:100%;margin-top:10px">Something changed</button><div id="nt-yn" style="display:none;margin-top:14px"><textarea id="nt-ta" placeholder="'+esc(t.ph||'')+'"></textarea><div class="ex"><button data-x="text">I’ll text Jona</button></div><div class="st" id="nt-st"></div><button class="go big" id="nt-sub" disabled style="margin-top:10px">Send</button></div>';
     if(t.kind==='stores')return h+'<div id="nt-stores"><p class="s">Loading your stores…</p></div><textarea id="nt-miss" style="min-height:60px;margin-top:4px" placeholder="Missing a store? Tell us here."></textarea><div class="st" id="nt-st"></div><button class="go big" id="nt-sub" disabled style="margin-top:8px">Send</button>';
     var ex=t.extras?'<div class="ex"><button data-x="voice">&#9679; Record a voice note</button><button data-x="link">+ Add a link</button><button data-x="text">I’ll text Jona</button></div><input class="lk" id="nt-lk" placeholder="Paste a link" style="display:none">':'<div class="ex"><button data-x="text">I’ll text Jona</button></div>';
     return h+'<textarea id="nt-ta" placeholder="'+esc(t.ph||'Type your answer')+'">'+esc(lsg(P+'draft-'+t.id)||'')+'</textarea>'+ex+'<div class="st" id="nt-st"></div><button class="go big" id="nt-sub" disabled style="margin-top:10px">Send</button>'}
   function wire(t){if(t.kind==='review'){$('nt-openr').onclick=function(){reader(t)};return}
+    if(t.kind==='yesno'){$('nt-yes').onclick=function(){this.disabled=true;complete(t,'Looks right, nothing changed.')};
+      $('nt-no').onclick=function(){$('nt-yn').style.display='';this.style.display='none';$('nt-yes').style.display='none';$('nt-ta').focus()}}
     if(t.kind==='stores')return wireStores(t);
     var ta=$('nt-ta'),sub=$('nt-sub'),stx=$('nt-st'),lk=$('nt-lk'),X={tj:false,voice:'',link:''};
     function chk(){sub.disabled=!(ta.value.trim().length>=2||X.tj||X.voice||(lk&&lk.value.trim().length>5))}
@@ -366,7 +369,7 @@
   function guestBoot(){if(TRY){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('thic-nt-try-')===0)localStorage.removeItem(k)})}catch(e){}}
 mount();var st2=document.createElement('style');st2.textContent='#thicAuth,#czFab,#czSheet{display:none!important}body>*:not(#ntx){visibility:hidden!important}html,body{overflow:hidden!important}'+
       '#nt-guest{position:fixed;inset:0;z-index:2147482000;background:#111 url('+RAW+'thic-bg-01-m.jpg) center/cover no-repeat;font-family:Inter,system-ui,sans-serif}'+
-      '#nt-guest .top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 18px) 22px 40px;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0));color:#fff}'+
+      '#nt-guest .top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + '+(TRY?'50px':'18px')+') 22px 40px;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0));color:#fff}'+
       '#nt-guest .top img{width:44px;height:44px;border-radius:11px;vertical-align:middle;margin-right:10px}#nt-guest .top b{font:900 22px/1 Inter,system-ui,sans-serif;vertical-align:middle}'+
       '#ntx #nt-gfab{position:fixed;right:22px;bottom:calc(env(safe-area-inset-bottom) + 26px);width:76px;height:76px;border-radius:50%!important;background:#fff;border:2px solid #111;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2147483060;padding:0}'+
       '#nt-gfab svg{width:46px;height:46px}#nt-gN{position:absolute;top:-6px;right:-6px;min-width:26px;height:26px;border-radius:13px;background:'+ACC+';color:#fff;font:800 14px/26px Inter,system-ui,sans-serif;display:none;align-items:center;justify-content:center;border:2px solid #111}';
